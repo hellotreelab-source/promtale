@@ -1,0 +1,8 @@
+{
+  "appId": "com.promtale.app",
+  "appName": "Promtale",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

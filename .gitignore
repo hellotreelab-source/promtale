@@ -1,0 +1,12 @@
+.env
+*.db
+promtale.db
+uploads/
+node_modules/
+www/
+__pycache__/
+*.pyc
+*.apk
+android/.gradle/
+android/app/build/
+android/build/

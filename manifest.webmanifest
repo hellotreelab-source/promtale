@@ -1,0 +1,19 @@
+{
+  "name": "Promtale — Your Story. Your Voice.",
+  "short_name": "Promtale",
+  "description": "Kamera karşısında teleprompter, anonim şiir ve Giriş-Gelişme-Sonuç hayat dersleri stüdyosu.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "icons": [
+    {
+      "src": "/assets/promtale-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

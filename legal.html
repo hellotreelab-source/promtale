@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promtale — Kurumsal Bilgiler &amp; Sözleşmeler</title>
+  <link rel="icon" type="image/svg+xml" href="assets/promtale-icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #090b0f;
+      color: #f8fafc;
+    }
+    .glass {
+      background: rgba(18, 21, 28, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-amber-200/10 glass sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <a href="landing.html" class="flex items-center gap-2">
+        <img src="assets/promtale-logo.svg" alt="Promtale" class="h-8 w-auto" />
+      </a>
+      <nav class="hidden md:flex items-center gap-4 text-xs text-stone-300">
+        <a href="#hakkimizda" class="hover:text-amber-300 transition">Hakkımızda</a>
+        <a href="#teslimat-iade" class="hover:text-amber-300 transition">Teslimat ve İade</a>
+        <a href="#gizlilik" class="hover:text-amber-300 transition">Gizlilik Sözleşmesi</a>
+        <a href="#mesafeli-satis" class="hover:text-amber-300 transition">Mesafeli Satış</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="landing.html" class="px-3 py-1.5 rounded-lg text-xs bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 transition">Ana Sayfa</a>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-stone-950 transition">Stüdyoyu Aç</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-8 space-y-6">
+    <!-- Hakkımızda -->
+    <section id="hakkimizda" class="glass rounded-2xl p-6 space-y-3 scroll-mt-20">
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-xl font-extrabold text-amber-300">Hakkımızda</h1>
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/30">Promtale Stüdyo</span>
+      </div>
+      <p class="text-sm text-stone-300 leading-relaxed">
+        <strong>Promtale</strong> (<em>Your Story. Your Voice.</em>), şiirlerini, hayat deneyimlerini ve kendi sözlerini kamera karşısında akıcı kayan metin desteğiyle seslendirmek isteyen üreticiler için geliştirilmiş yeni nesil bir teleprompter, ses ve hikâye stüdyosudur.
+      </p>
+      <p class="text-sm text-stone-300 leading-relaxed">
+        Kullanıcılarımız Giriş–Gelişme–Dörtlük–Sonuç yapısında hayat dersleri ve anonim şiirler üretebilir, sanal arka planlar, huzurlu fon müzikleri ve profesyonel ses efektleriyle videolarını kaydedip aylık topluluk yarışmalarına katılabilirler.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-stone-400">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <strong class="text-stone-200 block mb-1">İletişim &amp; Destek</strong>
+          E-posta: iletisim@promtale.com<br />
+          Web: https://www.promtale.com
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <strong class="text-stone-200 block mb-1">Güvenli Ödeme Altyapısı</strong>
+          Tüm kredi ve banka kartı ödemeleri <strong>256-bit SSL</strong> şifreleme ve <strong>iyzico</strong> güvenli ödeme altyapısı ile korunmaktadır.
+        </div>
+      </div>
+    </section>
+
+    <!-- Teslimat ve İade Şartları -->
+    <section id="teslimat-iade" class="glass rounded-2xl p-6 space-y-3 scroll-mt-20">
+      <h2 class="text-lg font-extrabold text-amber-300">Teslimat ve İade Şartları</h2>
+      <div class="space-y-2 text-xs sm:text-sm text-stone-300 leading-relaxed">
+        <p><strong>1. Dijital Hizmet Teslimatı:</strong> Promtale Yıllık Pro Paketi tamamen dijital bir abonelik hizmetidir. Ödemenin onaylanmasının ardından seçilen paket hakları (sınırsız üretim, 1080p kayıt, sanal arka planlar, fon müzikleri, ses efektleri ve yarışmaya katılım hakkı) kullanıcının Promtale hesabına <strong>anında</strong> tanımlanır; fiziksel kargo veya teslimat yapılmaz.</p>
+        <p><strong>2. İptal ve İade Koşulları:</strong> Kullanıcı, dijital hizmet henüz aktif olarak kullanılmamışsa satın alma tarihinden itibaren <strong>14 gün içinde</strong> <span class="text-amber-300">iletisim@promtale.com</span> adresine hesap e-postası ve sipariş bilgisini ileterek iade talebinde bulunabilir.</p>
+        <p><strong>3. İade Süreci:</strong> Onaylanan iade talepleri, ödemenin yapıldığı karta/hesaba iyzico altyapısı üzerinden banka işlem sürelerine bağlı olarak <strong>3–10 iş günü</strong> içinde geri ödenir.</p>
+      </div>
+    </section>
+
+    <!-- Gizlilik Sözleşmesi -->
+    <section id="gizlilik" class="glass rounded-2xl p-6 space-y-3 scroll-mt-20">
+      <h2 class="text-lg font-extrabold text-amber-300">Gizlilik Sözleşmesi ve KVKK Aydınlatma Metni</h2>
+      <div class="space-y-2 text-xs sm:text-sm text-stone-300 leading-relaxed">
+        <p><strong>1. Toplanan Veriler:</strong> Üyelik ve profil oluşturma sırasında ad soyad, kullanıcı adı, e-posta adresi, isteğe bağlı telefon, ülke, şehir ve profil fotoğrafı bilgileri; yarışmaya katılım halinde kullanıcının kendi onayıyla gönderdiği video ve başlık bilgisi işlenir.</p>
+        <p><strong>2. Video ve Cihaz İçi Gizlilik:</strong> Stüdyoda kaydedilen videolar varsayılan olarak yalnızca kullanıcının kendi tarayıcısında (IndexedDB) saklanır ve diğer kullanıcılarla paylaşılmaz. Yalnızca kullanıcının "Havuza At" ile yarışmaya gönderdiği videolar topluluk oylamasında yayınlanır.</p>
+        <p><strong>3. Ödeme Bilgileri Güvenliği:</strong> Ödeme işlemleri <strong>256-bit SSL</strong> sertifikası ile şifrelenir. Kredi/banka kartı bilgileriniz Promtale sunucularında saklanmaz; doğrudan PCI-DSS Level 1 uyumlu <strong>iyzico</strong> altyapısı üzerinden işlenir.</p>
+        <p><strong>4. Haklarınız:</strong> 6698 sayılı KVKK kapsamında verilerinize erişme, düzeltme ve silme talepleriniz için <span class="text-amber-300">iletisim@promtale.com</span> üzerinden bize ulaşabilirsiniz.</p>
+      </div>
+    </section>
+
+    <!-- Mesafeli Satış Sözleşmesi -->
+    <section id="mesafeli-satis" class="glass rounded-2xl p-6 space-y-3 scroll-mt-20">
+      <h2 class="text-lg font-extrabold text-amber-300">Mesafeli Satış Sözleşmesi</h2>
+      <div class="space-y-2 text-xs sm:text-sm text-stone-300 leading-relaxed">
+        <p><strong>1. Taraflar:</strong> İşbu sözleşme, dijital hizmet sağlayıcı <strong>Promtale</strong> (İletişim: iletisim@promtale.com) ile Promtale platformu üzerinden Yıllık Pro Paket satın alan <strong>Alıcı</strong> arasında elektronik ortamda kurulmuştur.</p>
+        <p><strong>2. Sözleşme Konusu:</strong> Alıcının Promtale üzerinden satın aldığı <strong>Yıllık Pro Paket</strong> (KDV dahil <strong>749 ₺ / yıl</strong>) dijital stüdyo aboneliğinin satışı ve anında dijital ifasıdır.</p>
+        <p><strong>3. Ödeme ve İfa:</strong> Ödeme, iyzico güvenli ödeme sayfası üzerinden Visa, MasterCard ve desteklenen banka/kredi kartları ile tek çekim veya sunulan ödeme seçenekleriyle gerçekleştirilir. Ödeme onayı ile hizmet 1 yıl süreyle aktif edilir.</p>
+        <p><strong>4. Cayma Hakkı ve Uyuşmazlık:</strong> Mesafeli Sözleşmeler Yönetmeliği uyarınca elektronik ortamda anında ifa edilen dijital içeriklerde hizmetin kullanılmaya başlanmasından önce 14 gün içinde cayma hakkı kullanılabilir. Uyuşmazlıklarda Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-amber-200/10 glass py-4 px-5 mt-8">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4 text-[11px] text-stone-400">
+      <span>© 2026 Promtale — Your Story. Your Voice.</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-semibold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          256-bit SSL Güvenli Ödeme
+        </span>
+        <img src="assets/iyzico/logo_band_white.svg" alt="iyzico ile Öde — Visa &amp; MasterCard" class="h-5 w-auto opacity-95" />
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

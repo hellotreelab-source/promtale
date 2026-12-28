@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="color">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promtale — Kamera, Anonim Şiir & Hayat Dersleri</title>
+  <meta name="theme-color" content="#0b0c10" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/promtale-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Giriş & Kayıt Ekranı -->
+  <section id="authScreen" class="auth-screen" aria-label="Giriş ve Kayıt Ekranı">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/promtale-logo.svg" alt="PROMTALE — Your Story. Your Voice." class="auth-logo-svg" />
+        <p class="auth-tagline">Kamera karşısında hikayeni ve duygunu kendi sesinle anlat.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="authLoginTab" class="auth-tab active" type="button" role="tab" aria-selected="true">Giriş Yap</button>
+        <button id="authRegisterTab" class="auth-tab" type="button" role="tab" aria-selected="false">Kayıt Ol</button>
+      </div>
+
+      <div id="authMessage" class="auth-message hidden" role="alert"></div>
+
+      <!-- Giriş Formu -->
+      <form id="loginForm" class="auth-form" novalidate>
+        <label class="field-label" for="loginEmail">E-posta veya Kullanıcı Adı</label>
+        <input id="loginEmail" class="text-input" type="text" placeholder="ornek@eposta.com veya kullanici_adi" autocomplete="username" required />
+
+        <label class="field-label" for="loginPassword">Şifre</label>
+        <div class="password-wrap">
+          <input id="loginPassword" class="text-input" type="password" placeholder="••••••" autocomplete="current-password" required />
+          <button class="pw-toggle" type="button" data-target="loginPassword" title="Şifreyi Göster/Gizle">👁</button>
+        </div>
+
+        <button id="loginSubmitBtn" class="primary-btn full-width auth-submit" type="submit">Giriş Yap</button>
+      </form>
+
+      <!-- Kayıt Formu -->
+      <form id="registerForm" class="auth-form hidden" novalidate>
+        <label class="field-label" for="registerName">Ad Soyad</label>
+        <input id="registerName" class="text-input" type="text" placeholder="Adınız Soyadınız" autocomplete="name" required />
+
+        <label class="field-label" for="registerEmail">E-posta</label>
+        <input id="registerEmail" class="text-input" type="email" placeholder="ornek@eposta.com" autocomplete="email" required />
+
+        <label class="field-label" for="registerPassword">Şifre (en az 6 karakter)</label>
+        <div class="password-wrap">
+          <input id="registerPassword" class="text-input" type="password" placeholder="••••••" autocomplete="new-password" required />
+          <button class="pw-toggle" type="button" data-target="registerPassword" title="Şifreyi Göster/Gizle">👁</button>
+        </div>
+
+        <label class="field-label" for="registerPasswordConfirm">Şifre Tekrar</label>
+        <input id="registerPasswordConfirm" class="text-input" type="password" placeholder="••••••" autocomplete="new-password" required />
+
+        <button id="registerSubmitBtn" class="primary-btn full-width auth-submit" type="submit">Hesap Oluştur</button>
+      </form>
+
+      <div class="auth-divider"><span>veya</span></div>
+
+      <button id="guestContinueBtn" class="ghost-btn full-width" type="button">
+        Misafir Olarak Stüdyoya Geç
+      </button>
+
+      <p class="auth-plan-note">
+        Yeni üyelere <strong>5 Ücretsiz Kullanım Hakkı</strong> tanımlanır · Sınırsız kayıt için <strong>Yıllık Paket</strong><br />
+        <a href="landing.html" class="link-btn">Promtale Tanıtım &amp; Haftanın Şairleri →</a>
+      </p>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Üst Stüdyo Çubuğu -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/promtale-logo.svg" alt="PROMTALE — Your Story. Your Voice." class="brand-logo-svg" />
+      </div>
+
+      <nav class="mode-tabs" aria-label="İçerik Modları">
+        <button class="tab-btn active" data-mode="lesson" type="button">Hayat Dersi</button>
+        <button class="tab-btn" data-mode="poem" type="button">Şiir</button>
+        <button class="tab-btn" data-mode="custom" type="button">Kendi Yazın</button>
+      </nav>
+
+      <button id="mobTopPlanBtn" class="mob-top-plan-btn" type="button" title="Paket ve Haklar">
+        ★ <span id="mobTopPlanText">Paket</span>
+      </button>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Kamera Modu">
+          <button id="topCamColorBtn" class="seg-btn active" data-cam-filter="color" type="button" title="Renkli Kamera">Renkli Kamera</button>
+          <button id="topCamBwBtn" class="seg-btn" data-cam-filter="bw" type="button" title="Siyah-Beyaz Kamera">Siyah-Beyaz Kamera</button>
+        </div>
+
+        <button id="openContestsBtn" class="ghost-btn small-btn" type="button" title="Şiir & Hayat Dersi Yarışmaları">
+          🏆 Yarışmalar
+        </button>
+
+        <button id="planBadgeBtn" class="plan-pill" type="button" title="Paket ve Kullanım Hakkı">
+          <span id="planBadgeText">Ücretsiz: 5 Hak</span>
+        </button>
+
+        <div class="user-pill" id="userPill">
+          <span id="userNameBadge" class="user-name">Misafir</span>
+          <button id="authActionBtn" class="ghost-btn small-btn" type="button">Giriş Yap</button>
+        </div>
+
+        <a id="adminLinkBtn" href="admin.html" class="ghost-btn small-btn hidden" title="Admin Paneli">Admin</a>
+        <button id="togglePanelBtn" class="ghost-btn" type="button" title="Menü / Ayarları Aç/Kapat">
+          ⚙ Menü
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana Çalışma Alanı -->
+    <main class="workspace">
+      <!-- Sahne: Kamera + Kayan Yazı -->
+      <section class="stage-wrap" id="stageWrap">
+        <div class="camera-layer">
+          <video id="cameraVideo" autoplay playsinline muted class="mirrored filter-color"></video>
+          <canvas id="cameraBgCanvas" class="camera-bg-canvas hidden"></canvas>
+          <div id="cameraPlaceholder" class="camera-placeholder"></div>
+        </div>
+
+        <!-- Okuma Karartma Katmanı -->
+        <div id="dimmerLayer" class="dimmer-layer"></div>
+
+        <!-- Odak Çizgisi (Göz Hizası) -->
+        <div id="readingGuide" class="reading-guide" aria-hidden="true">
+          <span class="guide-arrow left">▶</span>
+          <span class="guide-line"></span>
+          <span class="guide-arrow right">◀</span>
+        </div>
+
+        <!-- Üst Sahne Rozetleri -->
+        <div class="stage-hud-top">
+          <div class="hud-left">
+            <span id="activeModeBadge" class="badge">Hayat Dersi</span>
+            <span id="activeTitleBadge" class="badge badge-muted">—</span>
+          </div>
+          <div class="hud-right">
+            <button id="hudChangeBtn" class="hud-change-btn" type="button" title="Yeni İçerik Getir">
+              ↻ Değiştir
+            </button>
+            <span id="recIndicator" class="rec-badge hidden">
+              <span class="rec-dot"></span>
+              REC <span id="recTimer">00:00</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Teleprompter Kayan Yazı Alanı -->
+        <div id="prompterViewport" class="prompter-viewport" tabindex="0" aria-label="Kayan Yazı Alanı">
+          <div id="prompterTrack" class="prompter-track">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <!-- Geri Sayım Katmanı -->
+        <div id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">
+          <span id="countdownNumber">3</span>
+        </div>
+
+        <!-- Mobilde Sol Altta Ayrı Kamera & Belirgin Kayıt İkon Menüsü -->
+        <div class="floating-cam-dock" aria-label="Kamera ve Kayıt Kontrolleri">
+          <button id="mobCamBtn" class="fab-icon-btn" type="button" title="Kamera Aç/Kapat">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </button>
+          <button id="mobRecBtn" class="fab-icon-btn fab-rec" type="button" disabled title="Kayıt Başlat/Durdur">
+            <span class="rec-circle"></span>
+            <span class="fab-rec-label">Kayıt</span>
+          </button>
+        </div>
+
+        <!-- Alt Kontrol Çubuğu -->
+        <div class="transport-bar">
+          <div class="transport-group transport-primary">
+            <button id="cameraToggleBtn" class="ghost-btn" type="button">📷 Kamera Aç</button>
+            <button id="playPauseBtn" class="primary-btn" type="button" title="Geri sayım ile başlat / Duraklat / Devam et (Space)">
+              ▶ Başlat
+            </button>
+            <button id="finishRecordBtn" class="record-btn hidden" type="button" title="Kaydı Bitir">
+              ■ Bitir
+            </button>
+            <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
+              ↺ Başa Sar
+            </button>
+          </div>
+
+          <div class="transport-group sliders-inline">
+            <label class="mini-control" title="Kaydırma Hızı">
+              <span>Hız <strong id="speedValue">3.0</strong></span>
+              <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
+            </label>
+            <span class="transport-sep" aria-hidden="true"></span>
+            <label class="mini-control" title="Yazı Boyutu">
+              <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
+              <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
+            </label>
+          </div>
+
+          <div class="transport-group transport-right">
+            <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
+              <span class="audio-btn-text">🎵 Fon Sesi</span>
+              <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+              <span class="audio-btn-state">Kapalı</span>
+            </button>
+            <button id="fullscreenBtn" class="ghost-btn icon-square-btn" type="button" title="Tam Ekran (F)">
+              ⛶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ Kontrol Paneli (Mobilde Profil & Ayarlar Çekmecesi) -->
+      <aside class="side-panel" id="sidePanel">
+        <div class="mobile-sheet-head">
+          <span>Profil, Dosyalar &amp; Ayarlar</span>
+          <button id="closeSheetBtn" class="ghost-btn small-btn" type="button">✕ Kapat</button>
+        </div>
+
+        <!-- Profilim Kartı -->
+        <section class="panel-card" id="profileCard">
+          <div class="panel-head">
+            <h3>Profilim</h3>
+            <button id="panelAuthActionBtn" class="ghost-btn small-btn" type="button">Çıkış Yap</button>
+          </div>
+
+          <div class="profile-avatar-row">
+            <div class="avatar-circle" id="profileAvatarPreview">👤</div>
+            <div class="avatar-meta">
+              <input id="profileAvatarInput" class="hidden" type="file" accept="image/*" />
+              <button id="changeAvatarBtn" class="ghost-btn small-btn" type="button">📷 Resim Değiştir</button>
+              <span id="profileEmailText" class="profile-email">Misafir Kullanıcı</span>
+            </div>
+          </div>
+
+          <label class="field-label" for="profileUsernameInput">Kullanıcı Adı (ID)</label>
+          <div class="username-row">
+            <input id="profileUsernameInput" class="text-input" type="text" placeholder="ör: ahmet_yilmaz" />
+            <button id="checkUsernameBtn" class="ghost-btn small-btn" type="button">Kontrol Et</button>
+          </div>
+          <p id="usernameCheckStatus" class="username-status hidden"></p>
+
+          <label class="field-label" for="profileNameInput">Ad Soyad</label>
+          <input id="profileNameInput" class="text-input" type="text" placeholder="Adınız Soyadınız" />
+
+          <label class="field-label" for="profileEmailInput">E-posta Adresi</label>
+          <input id="profileEmailInput" class="text-input" type="email" placeholder="ornek@mail.com" />
+
+          <label class="field-label" for="profilePhoneInput">Telefon</label>
+          <input id="profilePhoneInput" class="text-input" type="tel" placeholder="+90 5XX XXX XX XX" />
+
+          <div class="profile-two-col">
+            <div>
+              <label class="field-label" for="profileCountryInput">Ülke</label>
+              <input id="profileCountryInput" class="text-input" type="text" placeholder="Türkiye" />
+            </div>
+            <div>
+              <label class="field-label" for="profileCityInput">Şehir</label>
+              <input id="profileCityInput" class="text-input" type="text" placeholder="İstanbul" />
+            </div>
+          </div>
+
+          <label class="field-label" for="profileBioInput">Hakkımda / İmza</label>
+          <input id="profileBioInput" class="text-input" type="text" placeholder="Örn: Hikaye anlatıcısı &amp; şair" />
+
+          <button id="saveProfileBtn" class="primary-btn full-width" type="button">Profili Kaydet</button>
+          <p id="profileSaveMsg" class="plan-notice hidden"></p>
+        </section>
+
+        <!-- Dosyalarım (Kaydedilen Videolar) -->
+        <section class="panel-card" id="filesCard">
+          <button id="filesToggleBtn" class="files-toggle-head" type="button" aria-expanded="false">
+            <span class="files-toggle-title">Dosyalarım (Videolar)</span>
+            <span class="files-toggle-right">
+              <span class="tag" id="videoCountTag">0 video</span>
+              <span id="filesChevron" class="files-chevron" aria-hidden="true">▸</span>
+            </span>
+          </button>
+          <div id="filesBody" class="files-collapsible collapsed">
+            <p class="panel-desc" style="margin-top:8px;">Kaydettiğiniz videolar burada saklanır. İzleyebilir, gönderebilir veya silebilirsiniz.</p>
+            <ul id="videoFilesList" class="video-files-list"></ul>
+          </div>
+        </section>
+        <!-- İçerik Kontrolleri: Hayat Dersi -->
+        <section class="panel-card" id="lessonControls">
+          <div class="panel-head">
+            <h3>Hayat Dersi Üreticisi</h3>
+            <span class="tag">Anonim</span>
+          </div>
+          <p class="panel-desc">
+            Giriş, Gelişme ve Sonuç bölümleriyle kurgulanmış anonim ders metinleri.
+            Duygu yoğunluğunu kendi sözlerinizle harmanlayın.
+          </p>
+
+          <label class="field-label" for="themeSelect">Tema Seçimi</label>
+          <select id="themeSelect" class="select-input"></select>
+
+          <button id="changeLessonBtn" class="primary-btn full-width" type="button">
+            ↻ Değiştir (Yeni Ders Üret)
+          </button>
+
+          <div class="toggle-list">
+            <label class="switch-row">
+              <span>Şiir dörtlüğü ekle ("Şairin de dediği gibi...")</span>
+              <input id="showPoemInLessonToggle" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>Duygu ipuçlarını göster</span>
+              <input id="showCuesToggle" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>"Kendi Sözlerinle" doğaçlama alanı</span>
+              <input id="improvPromptToggle" type="checkbox" checked />
+            </label>
+          </div>
+        </section>
+
+        <!-- İçerik Kontrolleri: Anonim Şiir -->
+        <section class="panel-card hidden" id="poemControls">
+          <div class="panel-head">
+            <h3>Anonim &amp; Lisanssız Şiirler</h3>
+            <span class="tag">Kamu Malı</span>
+          </div>
+          <p class="panel-desc">
+            Telif hakkı olmayan anonim halk şiirleri ve klasik kamu malı dizeler.
+          </p>
+
+          <div class="poem-meta" id="poemMetaBox">
+            <strong id="poemMetaTitle">—</strong>
+            <span id="poemMetaAuthor">—</span>
+          </div>
+
+          <button id="changePoemBtn" class="primary-btn full-width" type="button">
+            ↻ Değiştir (Yeni Şiir Getir)
+          </button>
+        </section>
+
+        <!-- İçerik Kontrolleri: Kendi Yazım -->
+        <section class="panel-card hidden" id="customControls">
+          <div class="panel-head">
+            <h3>Kendi Metnin</h3>
+            <span class="tag">Özel</span>
+          </div>
+
+          <label class="field-label" for="customTitleInput">Başlık</label>
+          <input id="customTitleInput" class="text-input" type="text" placeholder="Örn: Bugünkü Hikayem" />
+
+          <div class="editor-actions-top">
+            <label class="field-label" for="customTextInput">Metin</label>
+            <button id="insertStructureBtn" class="link-btn" type="button">
+              + Giriş / Gelişme / Sonuç Şablonu
+            </button>
+          </div>
+          <textarea
+            id="customTextInput"
+            class="textarea-input"
+            rows="7"
+            placeholder="Buraya okumak istediğiniz metni yazın veya yapıştırın...&#10;&#10;İpucu: [GİRİŞ], [GELİŞME], [SONUÇ] etiketleri koyarsanız prompterda bölüm rozeti olarak görünür."
+          ></textarea>
+
+          <div class="btn-row">
+            <button id="applyCustomBtn" class="primary-btn" type="button">Promptera Aktar</button>
+            <button id="saveCustomBtn" class="ghost-btn" type="button">Kaydet</button>
+          </div>
+
+          <div class="saved-section">
+            <h4>Kayıtlı Metinlerim</h4>
+            <ul id="savedList" class="saved-list"></ul>
+          </div>
+        </section>
+
+        <!-- Arka Plan Ses Efektleri -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Arka Plan Ses Efekti</h3>
+            <button id="bgAudioToggleBtn" class="ghost-btn small-btn" type="button">Aç</button>
+          </div>
+
+          <label class="field-label" for="bgAudioPresetSelect">Ses Efekti Seçimi</label>
+          <select id="bgAudioPresetSelect" class="select-input">
+            <option value="piano">🎹 Huzurlu Ambient Piyano</option>
+            <option value="ocean">🌊 Sakin Deniz Dalgaları</option>
+            <option value="meditation">✨ Sıcak Meditasyon &amp; Nefes</option>
+            <option value="rain">🌧 Pencere Ardından Yağmur</option>
+            <option value="custom">🎵 Kendi Ses Dosyam</option>
+          </select>
+
+          <div id="customAudioWrap" class="custom-audio-wrap">
+            <input id="customAudioInput" class="hidden" type="file" accept="audio/*" />
+            <button id="uploadAudioBtn" class="ghost-btn full-width" type="button">
+              + Dışarıdan Ses Ekle (.mp3, .wav, .m4a)
+            </button>
+            <p id="customAudioFileName" class="custom-audio-name hidden"></p>
+          </div>
+
+          <label class="mini-control block-slider">
+            <span>Arka Plan Ses Seviyesi: <strong id="bgAudioVolValue">25</strong>%</span>
+            <input id="bgAudioVolRange" type="range" min="0" max="100" step="5" value="25" />
+          </label>
+        </section>
+
+        <!-- Ses Değiştirici (Konuşma Sesi Efekti) -->
+        <section class="panel-card" id="voiceChangerCard">
+          <div class="panel-head">
+            <h3>Ses Değiştirici (Ses Tonu)</h3>
+            <span class="tag">Mikrofon</span>
+          </div>
+          <p class="panel-desc">Kayıt sırasında sesinize stüdyo, şiir yankısı veya ton efekti ekleyin.</p>
+
+          <label class="field-label" for="voiceEffectSelect">Ses Efekti</label>
+          <select id="voiceEffectSelect" class="select-input">
+            <option value="normal">🎙 Doğal Ses (Efektsiz)</option>
+            <option value="radio">📻 Stüdyo / Radyo Sesi</option>
+            <option value="deep">🎭 Kalın &amp; Derin Ses</option>
+            <option value="bright">✨ İnce &amp; Parlak Ses</option>
+            <option value="echo">🏛 Şiir &amp; Sahne Yankısı</option>
+            <option value="robot">🤖 Robot Efekti</option>
+          </select>
+
+          <button id="voiceMonitorBtn" class="ghost-btn full-width" type="button">
+            🎧 Sesi Canlı Dinle (Test Et)
+          </button>
+        </section>
+
+        <!-- Kamera & Görünüm Ayarları -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Kamera &amp; Görünüm</h3>
+          </div>
+
+          <label class="field-label">Kamera Renk Modu</label>
+          <div class="segmented full-width" role="group" aria-label="Kamera Renk Modu">
+            <button class="seg-btn active" data-cam-filter="color" type="button">Renkli</button>
+            <button class="seg-btn" data-cam-filter="bw" type="button">Siyah-Beyaz</button>
+          </div>
+
+          <label class="field-label" style="margin-top: 12px;">Arka Plan Teması</label>
+          <div class="bg-theme-grid" id="bgThemeGrid" role="group" aria-label="Arka Plan Teması">
+            <button class="bg-theme-btn active" data-bg-theme="none" type="button">Doğal</button>
+            <button class="bg-theme-btn" data-bg-theme="remove" type="button">Arka Planı Sil</button>
+            <button class="bg-theme-btn" data-bg-theme="blur" type="button">Bulanık (Blur)</button>
+            <button class="bg-theme-btn" data-bg-theme="greenscreen" type="button">Yeşil Zemin</button>
+            <button class="bg-theme-btn" data-bg-theme="office" type="button">Ofis Ortamı</button>
+            <button class="bg-theme-btn" data-bg-theme="custom" type="button">Özel Görsel</button>
+          </div>
+
+          <div class="bg-custom-row">
+            <input id="bgImageInput" type="file" accept="image/*" hidden />
+            <button id="bgImageUploadBtn" class="ghost-btn small-btn" type="button">🖼 Dosyadan Arka Plan Seç</button>
+            <div id="bgCustomPreviewWrap" class="bg-custom-preview hidden">
+              <img id="bgCustomThumb" alt="Seçili arka plan" />
+              <button id="bgCustomClearBtn" class="ghost-btn small-btn" type="button" title="Özel arka planı kaldır">✕</button>
+            </div>
+          </div>
+          <p id="bgThemeStatus" class="bg-theme-status hidden"></p>
+
+          <label class="field-label" for="cameraSelect" style="margin-top: 12px;">Kamera Cihazı</label>
+          <select id="cameraSelect" class="select-input">
+            <option value="">Varsayılan Kamera</option>
+          </select>
+
+          <label class="mini-control block-slider">
+            <span>Arka Plan Karartma: <strong id="dimValue">45</strong>%</span>
+            <input id="dimRange" type="range" min="0" max="85" step="5" value="45" />
+          </label>
+
+          <div class="toggle-list">
+            <label class="switch-row">
+              <span>Kamerayı aynala (Ön kamera)</span>
+              <input id="mirrorCamToggle" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>Yazıyı aynala (Cam prompter)</span>
+              <input id="mirrorTextToggle" type="checkbox" />
+            </label>
+            <label class="switch-row">
+              <span>Odak çizgisini göster</span>
+              <input id="guideToggle" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>Başlatırken 3 sn geri sayım</span>
+              <input id="countdownToggle" type="checkbox" checked />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-card shortcuts-card">
+          <h4>Kısayollar</h4>
+          <p><code>Space</code> Oynat/Duraklat · <code>R</code> Başa Sar · <code>↑</code>/<code>↓</code> Hız · <code>F</code> Tam Ekran</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobilde En Altta 5'li Ana Menü (Aynı Çizimde İkonlar) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Alt Menü">
+    <button id="mobAudioBtn" class="mob-nav-btn" type="button">
+      <span class="mob-nav-ico" id="mobAudioIcon">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </span>
+      <span id="mobAudioLabel">Fon Sesi</span>
+    </button>
+    <button id="mobFilterBtn" class="mob-nav-btn" type="button">
+      <span class="mob-nav-ico">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span id="mobFilterLabel">Renkli</span>
+    </button>
+    <button id="mobFilesBtn" class="mob-nav-btn" type="button">
+      <span class="mob-nav-ico">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+      </span>
+      <span>Dosyalar</span>
+    </button>
+    <button id="mobContestBtn" class="mob-nav-btn" type="button">
+      <span class="mob-nav-ico">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </span>
+      <span>Yarışma</span>
+    </button>
+    <button id="mobSettingsBtn" class="mob-nav-btn" type="button">
+      <span class="mob-nav-ico">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- Yarışma Havuzu & Oylama Modalı -->
+  <div id="contestModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="contestModalTitle">
+    <div class="modal-card contest-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="contestModalTitle">Promtale Şiir &amp; Hikaye Yarışmaları</h3>
+          <p class="plan-subtitle">Videonu havuza gönder (haftada 1 hak), en çok oyu alan Haftanın ve Ayın Şairi seçilsin.</p>
+        </div>
+        <button id="closeContestModalBtn" class="ghost-btn" type="button">✕</button>
+      </div>
+
+      <!-- Haftanın ve Ayın Şairi Liderleri -->
+      <div class="leaders-grid">
+        <div class="leader-card">
+          <span class="leader-badge">👑 Haftanın Şairi</span>
+          <strong id="weeklyLeaderName">Henüz oy yok</strong>
+          <span id="weeklyLeaderMeta" class="leader-meta">—</span>
+        </div>
+        <div class="leader-card">
+          <span class="leader-badge">🏆 Ayın Şairi · 1.000 ₺ Para Ödülü</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+            <div id="monthlyLeaderAvatar" class="contest-entry-avatar">👤</div>
+            <div style="min-width:0">
+              <strong id="monthlyLeaderName" style="display:block">Henüz oy yok</strong>
+              <span id="monthlyLeaderMeta" class="leader-meta">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-4. Hafta Otomatik Sıralama Özeti -->
+      <div id="weeklyRankingsStrip" class="weekly-strip"></div>
+
+      <!-- Yarışma Seçimi & Durum -->
+      <div class="contest-toolbar">
+        <select id="contestFilterSelect" class="select-input" style="margin:0;flex:1;"></select>
+        <span id="weeklyQuotaTag" class="tag">Haftalık hak: 1/1</span>
+      </div>
+
+      <p id="contestNotice" class="plan-notice hidden"></p>
+
+      <div id="contestEntriesList" class="contest-entries-list"></div>
+
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <button type="button" class="link-btn" onclick="document.getElementById('appContestRules').classList.toggle('hidden')">
+          Koşullar
+        </button>
+      </div>
+      <p id="appContestRules" class="plan-notice hidden" style="margin-top:6px;font-size:11.5px;">
+        <strong>Ödül Koşulları:</strong> Haftada 1 özgün video hakkı vardır. Ay sonunda en az 30 beğeni (geçerli oy) alan ve Yıllık Pro paketinde bulunan 1. yarışmacı Ayın Şairi seçilir; 30 beğeni alamayan yarışmacı 1. olabilir ancak ödül alamaz. Her ay birinci olarak yıllık toplamda <strong>12.000 ₺'ye kadar</strong> kazanma şansı elde edersiniz (aylık 1.000 ₺ ödül 3 iş günü içinde IBAN'a gönderilir). Para ödülü yalnızca <strong>Türkiye</strong> içi katılımlarda geçerlidir; yurt dışından katılımlarda yalnızca Ayın Şairi seçilebilir, şimdilik para ödülü verilmemektedir.
+      </p>
+    </div>
+  </div>
+
+  <!-- Paketler & Yıllık Paket Modalı -->
+  <div id="planModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <div class="modal-card plan-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="planModalTitle">Promtale Paketleri</h3>
+          <p class="plan-subtitle" id="planModalSubtitle">Ücretsiz kullanım hakkınızla hemen başlayın veya Yıllık Pakete geçin.</p>
+        </div>
+        <button id="closePlanModalBtn" class="ghost-btn" type="button">✕</button>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-box" id="freePlanCard">
+          <div class="plan-box-head">
+            <h4>Ücretsiz Kullanım</h4>
+            <span class="plan-price">0 ₺</span>
+          </div>
+          <p class="plan-desc">Başlamak ve denemek için ideal.</p>
+          <ul class="plan-features">
+            <li>✓ 5 ücretsiz kullanım hakkı (Kayıt &amp; Değiştir)</li>
+            <li>✓ Kendi metnini ekleme (en fazla 3 kayıt)</li>
+            <li>✓ 720p Renkli / Siyah-Beyaz kamera modu</li>
+            <li>✓ Topluluk yarışmalarını izleme ve oy verme</li>
+          </ul>
+          <div class="plan-status-tag" id="freePlanStatus">Mevcut Paket</div>
+        </div>
+
+        <div class="plan-box featured" id="annualPlanCard">
+          <div class="plan-box-head">
+            <h4>Yıllık Paket <span class="plan-badge-pro">PRO</span></h4>
+            <span class="plan-price">749 ₺ <small>/ yıl</small></span>
+          </div>
+          <p class="plan-desc">Sınırsız üretim ve profesyonel çekimler için.</p>
+          <ul class="plan-features">
+            <li>★ <strong>Sınırsız Şiir Oluşturma:</strong> Giriş, gelişme, dörtlük ve sonuç bölümleriyle şiirlerini hazırla; dilersen anonim paylaş.</li>
+            <li>★ <strong>Full HD Video Kaydı:</strong> 1080p çözünürlükte, siyah-beyaz veya renkli sinematik videolar oluştur.</li>
+            <li>★ <strong>Sanal Arka Plan Seçenekleri:</strong> Arka planını kaldır, bulanıklaştır, yeşil ekran kullan veya ofis ve özel görseller seç.</li>
+            <li>★ <strong>Fon Müziği ve Ses Dosyaları:</strong> Huzurlu fon müzikleri seç veya kendi MP3/WAV dosyanı ekle.</li>
+            <li>★ <strong>Profesyonel Ses Efektleri:</strong> Stüdyo, kalın ses, ince ses ve şiir yankısı efektleriyle sesine karakter kazandır.</li>
+            <li>★ <strong>Şiir Yarışmalarına Katılım:</strong> Videonu yarışmaya gönder, oylamaya katıl ve <strong>1.000 ₺ ödül</strong> fırsatını yakala.</li>
+          </ul>
+          <button id="activateAnnualBtn" class="primary-btn full-width" type="button">
+            Google Play ile Yıllık Pakete Geç (749 ₺/yıl)
+          </button>
+          <div class="plan-status-tag hidden" id="annualPlanStatus">Aktif Paket</div>
+        </div>
+      </div>
+
+      <p id="planModalNotice" class="plan-notice hidden"></p>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-muted);">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="legal.html#hakkimizda" target="_blank" class="link-btn">Hakkımızda</a>
+          <a href="legal.html#teslimat-iade" target="_blank" class="link-btn">Teslimat &amp; İade</a>
+          <a href="legal.html#gizlilik" target="_blank" class="link-btn">Gizlilik</a>
+          <a href="legal.html#mesafeli-satis" target="_blank" class="link-btn">Mesafeli Satış</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:#6ee7b7;font-weight:600;">🔒 256-bit SSL</span>
+          <img src="assets/iyzico/logo_band_white.svg" alt="iyzico ile Öde — Visa &amp; MasterCard" style="height:16px;width:auto;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kayıt Önizleme Modalı -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="previewTitle">Kaydedilen Video Hazır</h3>
+        <button id="closeModalBtn" class="ghost-btn" type="button">✕</button>
+      </div>
+      <video id="recordedVideo" controls playsinline class="recorded-preview"></video>
+      <div class="modal-actions">
+        <button id="submitPreviewToContestBtn" class="ghost-btn" type="button">🏆 Yarışma Havuzuna Gönder</button>
+        <a id="downloadVideoLink" class="primary-btn" download="promtale-kayit.webm">⬇ Videoyu İndir (.webm)</a>
+        <button id="discardModalBtn" class="ghost-btn" type="button">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="content_library.js"></script>
+  <script src="ambient_audio.js"></script>
+  <script src="video_store.js"></script>
+  <script src="billing_play.js"></script>
+  <script src="virtual_bg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

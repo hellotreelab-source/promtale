@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" fill="none">
+  <defs>
+    <linearGradient id="pBodyFull" x1="12" y1="10" x2="72" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2e323e"/>
+      <stop offset="100%" stop-color="#191b22"/>
+    </linearGradient>
+    <linearGradient id="playGoldFull" x1="34" y1="28" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f4b860"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sol / Başta: P + Play İkonu (şeffaf arka plan) -->
+  <g transform="translate(8, 12)">
+    <path d="M10 10C10 6.134 13.134 3 17 3H36C49.255 3 60 13.745 60 27C60 40.255 49.255 51 36 51H23L10 64V47V10Z" fill="url(#pBodyFull)" stroke="#f4b860" stroke-width="2.4"/>
+    <circle cx="35.5" cy="27" r="13" fill="#0b0c10"/>
+    <path d="M31 19.5L44 27L31 34.5V19.5Z" fill="url(#playGoldFull)"/>
+  </g>
+
+  <!-- Sağda: PROMTALE bitişik, sıcak kehribar/altın tonlu özel geometrik yazı -->
+  <g transform="translate(88, 20)">
+    <text x="148" y="34" text-anchor="end" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="38" font-weight="800" letter-spacing="1.5">
+      <tspan fill="#f6f4ef">PROM</tspan><tspan fill="#f4b860">T</tspan>
+    </text>
+    <path d="M149 34L161.5 6H168.5L181 34H173.8L165 13.5L156.2 34H149Z" fill="#f4b860"/>
+    <text x="183" y="34" text-anchor="start" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="38" font-weight="800" letter-spacing="1.5" fill="#f4b860">LE</text>
+
+    <line x1="8" y1="53" x2="40" y2="53" stroke="#f4b860" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="124" y="57" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="1.1" fill="#a8a29e">Your Story. Your Voice.</text>
+    <line x1="208" y1="53" x2="240" y2="53" stroke="#f4b860" stroke-opacity="0.55" stroke-width="1.5"/>
+  </g>
+</svg>

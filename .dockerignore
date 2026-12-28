@@ -1,0 +1,10 @@
+android/
+node_modules/
+www/
+__pycache__/
+*.pyc
+promtale.db
+uploads/
+.git/
+*.apk
+.env

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promtale Admin Paneli</title>
+  <link rel="icon" type="image/svg+xml" href="assets/promtale-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .admin-main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .inline-input {
+      width: 72px;
+      background: rgba(7, 11, 18, 0.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 12px;
+    }
+    .inline-select {
+      background: rgba(7, 11, 18, 0.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 12px;
+    }
+    @media (max-width: 960px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Giriş Kartı -->
+  <section id="adminAuthScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/promtale-logo.svg" alt="PROMTALE" class="auth-logo-svg" />
+        <p class="auth-tagline">Promtale Yönetim &amp; Ödeme Planları Paneli</p>
+      </div>
+      <div id="adminAuthMsg" class="auth-message hidden"></div>
+      <form id="adminLoginForm" class="auth-form">
+        <label class="field-label" for="adminEmail">Yönetici E-posta</label>
+        <input id="adminEmail" class="text-input" type="email" value="admin@promtale.app" required />
+
+        <label class="field-label" for="adminPassword">Şifre</label>
+        <input id="adminPassword" class="text-input" type="password" placeholder="••••••" required />
+
+        <button class="primary-btn full-width auth-submit" type="submit">Admin Paneline Gir</button>
+      </form>
+      <p class="auth-plan-note">
+        Varsayılan ilk yönetici: <code>admin@promtale.app</code> / <code>promtale123</code><br />
+        <a href="/" class="link-btn">← Stüdyoya Dön</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Admin Ana Panel -->
+  <div id="adminShell" class="admin-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/promtale-logo.svg" alt="PROMTALE" class="brand-logo-svg" />
+        <span class="tag">Admin Paneli</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="ghost-btn small-btn">← Stüdyoya Git</a>
+        <button id="adminRefreshBtn" class="ghost-btn small-btn" type="button">↻ Yenile</button>
+        <button id="adminLogoutBtn" class="ghost-btn small-btn" type="button">Çıkış</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- Özet Kartlar -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Toplam Kullanıcı</div>
+          <div class="stat-val" id="statTotalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ücretsiz Kullanıcı</div>
+          <div class="stat-val" id="statFreeUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Yıllık Pro Üye</div>
+          <div class="stat-val" id="statAnnualUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tahmini Yıllık Gelir</div>
+          <div class="stat-val" id="statRevenue">0 ₺</div>
+        </div>
+      </section>
+
+      <div class="admin-grid">
+        <!-- Ödeme & Plan Ayarları -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Ödeme Planı &amp; Google Play Ayarları</h3>
+            <span class="tag">Canlı</span>
+          </div>
+          <p class="panel-desc">Burada yaptığınız değişiklikler ana uygulamaya anında yansır.</p>
+
+          <form id="settingsForm">
+            <label class="field-label" for="setAnnualPrice">Yıllık Paket Ücreti (₺)</label>
+            <input id="setAnnualPrice" class="text-input" type="number" min="1" required />
+
+            <label class="field-label" for="setFreeCredits">Yeni Üye Ücretsiz Kullanım Hakkı</label>
+            <input id="setFreeCredits" class="text-input" type="number" min="0" required />
+
+            <label class="field-label" for="setGuestCredits">Misafir Deneme Hakkı</label>
+            <input id="setGuestCredits" class="text-input" type="number" min="0" required />
+
+            <label class="field-label" for="setProductId">Google Play Ürün ID (SKU)</label>
+            <input id="setProductId" class="text-input" type="text" required />
+
+            <label class="field-label" for="setPackageName">Android Paket Adı</label>
+            <input id="setPackageName" class="text-input" type="text" required />
+
+            <button class="primary-btn full-width" type="submit">Ayarları Kaydet</button>
+          </form>
+          <p id="settingsSavedMsg" class="plan-notice hidden"></p>
+        </section>
+
+        <!-- Kullanıcılar & Paket Yönetimi -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Kullanıcılar &amp; Hak Yönetimi</h3>
+            <input id="userSearchInput" class="inline-input" style="width: 190px;" type="search" placeholder="İsim veya e-posta ara..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kullanıcı</th>
+                  <th>Paket</th>
+                  <th>Ücretsiz Hak</th>
+                  <th>Bitiş</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Google Play Abonelik Kayıtları -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <h3>Google Play Satın Alma &amp; Abonelik Kayıtları</h3>
+          <span class="tag" id="subsCountTag">0 kayıt</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kullanıcı</th>
+                <th>Ürün ID</th>
+                <th>Durum</th>
+                <th>Bitiş Tarihi</th>
+                <th>Token</th>
+              </tr>
+            </thead>
+            <tbody id="subsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Yarışma Yönetimi -->
+      <div class="admin-grid">
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Yeni Yarışma Düzenle</h3>
+            <span class="tag">Haftalık / Aylık</span>
+          </div>
+          <form id="createContestForm">
+            <label class="field-label" for="newContestTitle">Yarışma Başlığı</label>
+            <input id="newContestTitle" class="text-input" type="text" placeholder="Örn: Haftanın Şairi — Özlem" required />
+
+            <label class="field-label" for="newContestPeriod">Dönem</label>
+            <select id="newContestPeriod" class="select-input">
+              <option value="weekly">Haftanın Şairi (Haftalık)</option>
+              <option value="monthly">Ayın Şairi (Aylık)</option>
+            </select>
+
+            <label class="field-label" for="newContestTheme">Tema</label>
+            <input id="newContestTheme" class="text-input" type="text" placeholder="Örn: Sabır, Cesaret, Serbest" value="Serbest" />
+
+            <button class="primary-btn full-width" type="submit">Yarışmayı Başlat</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Yarışmalar &amp; Havuzdaki Videolar</h3>
+            <span class="tag" id="contestAdminCountTag">0 video</span>
+          </div>
+          <div id="adminContestsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Yarışmacı</th>
+                  <th>Başlık</th>
+                  <th>Oy</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="adminContestEntriesBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
