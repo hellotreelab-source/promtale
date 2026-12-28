@@ -422,6 +422,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self._handle_google_play_verify()
         elif path == "/api/profile/update":
             self._handle_profile_update()
+        elif path == "/api/profile/change-password":
+            self._handle_profile_change_password()
         elif path == "/api/contests/submit":
             self._handle_contest_submit()
         elif path == "/api/contests/vote":
@@ -457,6 +459,41 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self._handle_admin_change_credentials(admin)
         else:
             self._send_json(404, {"error": "Bilinmeyen endpoint."})
+
+    def _handle_profile_change_password(self):
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "Şifre değiştirmek için önce giriş yapın."})
+            return
+        data = self._read_json()
+        if not data:
+            self._send_json(400, {"error": "Geçersiz istek."})
+            return
+        current_pw = data.get("current_password") or ""
+        new_pw = data.get("new_password") or ""
+        confirm_pw = data.get("confirm_password") or ""
+
+        if not current_pw or not new_pw:
+            self._send_json(400, {"error": "Lütfen mevcut şifrenizi ve yeni şifrenizi girin."})
+            return
+        if len(new_pw) < 6:
+            self._send_json(400, {"error": "Yeni şifre en az 6 karakter olmalıdır."})
+            return
+        if new_pw != confirm_pw:
+            self._send_json(400, {"error": "Yeni şifreler birbiriyle eşleşmiyor."})
+            return
+
+        with sqlite3.connect(DB_PATH) as conn:
+            row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+            if not row or not verify_password(current_pw, row[0]):
+                self._send_json(401, {"error": "Mevcut şifreniz hatalı."})
+                return
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(new_pw), user["id"]),
+            )
+            conn.commit()
+        self._send_json(200, {"ok": True, "message": "Şifreniz başarıyla güncellendi."})
 
     def _handle_admin_change_credentials(self, admin: dict):
         data = self._read_json()

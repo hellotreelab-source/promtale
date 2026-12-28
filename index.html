@@ -276,6 +276,30 @@
 
           <button id="saveProfileBtn" class="primary-btn full-width" type="button">Profili Kaydet</button>
           <p id="profileSaveMsg" class="plan-notice hidden"></p>
+
+          <div class="profile-divider"></div>
+          <h4 class="profile-subtitle">Şifre Değiştir</h4>
+          <label class="field-label" for="profileCurrentPw">Mevcut Şifre</label>
+          <input id="profileCurrentPw" class="text-input" type="password" placeholder="••••••" autocomplete="current-password" />
+          <label class="field-label" for="profileNewPw">Yeni Şifre (en az 6 karakter)</label>
+          <input id="profileNewPw" class="text-input" type="password" placeholder="••••••" autocomplete="new-password" />
+          <label class="field-label" for="profileNewPwConfirm">Yeni Şifre (Tekrar)</label>
+          <input id="profileNewPwConfirm" class="text-input" type="password" placeholder="••••••" autocomplete="new-password" />
+          <button id="changePasswordBtn" class="ghost-btn full-width" type="button" style="margin-top:8px;">Şifreyi Güncelle</button>
+          <p id="passwordChangeMsg" class="plan-notice hidden"></p>
+
+          <div class="profile-divider"></div>
+          <h4 class="profile-subtitle">Kullanıcı Sözleşmeleri</h4>
+          <div class="profile-legal-links">
+            <a href="legal.html#hakkimizda" target="_blank" class="link-btn">Hakkımızda</a>
+            <a href="legal.html#teslimat-iade" target="_blank" class="link-btn">Teslimat ve İade</a>
+            <a href="legal.html#gizlilik" target="_blank" class="link-btn">Gizlilik &amp; KVKK</a>
+            <a href="legal.html#mesafeli-satis" target="_blank" class="link-btn">Mesafeli Satış Sözleşmesi</a>
+          </div>
+          <label class="switch-row" style="margin-top:8px;">
+            <span style="font-size:11.5px;">Kullanıcı sözleşmelerini &amp; KVKK metnini okudum</span>
+            <input id="profileTermsToggle" type="checkbox" checked />
+          </label>
         </section>
 
         <!-- Dosyalarım (Kaydedilen Videolar) -->

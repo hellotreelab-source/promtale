@@ -137,6 +137,11 @@
     profileBioInput: document.getElementById("profileBioInput"),
     saveProfileBtn: document.getElementById("saveProfileBtn"),
     profileSaveMsg: document.getElementById("profileSaveMsg"),
+    profileCurrentPw: document.getElementById("profileCurrentPw"),
+    profileNewPw: document.getElementById("profileNewPw"),
+    profileNewPwConfirm: document.getElementById("profileNewPwConfirm"),
+    changePasswordBtn: document.getElementById("changePasswordBtn"),
+    passwordChangeMsg: document.getElementById("passwordChangeMsg"),
     filesToggleBtn: document.getElementById("filesToggleBtn"),
     filesBody: document.getElementById("filesBody"),
     filesChevron: document.getElementById("filesChevron"),
@@ -1545,6 +1550,54 @@
         el.userNameBadge.textContent = name;
         el.profileSaveMsg.textContent = "Misafir profiliniz kaydedildi.";
         el.profileSaveMsg.classList.remove("hidden");
+      }
+    });
+
+    el.changePasswordBtn?.addEventListener("click", async () => {
+      if (!el.passwordChangeMsg) return;
+      if (!state.user) {
+        el.passwordChangeMsg.textContent = "Şifre değiştirmek için önce hesabınıza giriş yapın.";
+        el.passwordChangeMsg.classList.remove("hidden");
+        return;
+      }
+      const current_password = el.profileCurrentPw?.value || "";
+      const new_password = el.profileNewPw?.value || "";
+      const confirm_password = el.profileNewPwConfirm?.value || "";
+      if (!current_pw_check(current_password, new_password, confirm_password)) return;
+
+      function current_pw_check(cur, nw, cnf) {
+        if (!cur || !nw) {
+          el.passwordChangeMsg.textContent = "Lütfen mevcut şifrenizi ve yeni şifrenizi girin.";
+          el.passwordChangeMsg.classList.remove("hidden");
+          return false;
+        }
+        if (nw.length < 6) {
+          el.passwordChangeMsg.textContent = "Yeni şifre en az 6 karakter olmalıdır.";
+          el.passwordChangeMsg.classList.remove("hidden");
+          return false;
+        }
+        if (nw !== cnf) {
+          el.passwordChangeMsg.textContent = "Yeni şifreler birbiriyle eşleşmiyor.";
+          el.passwordChangeMsg.classList.remove("hidden");
+          return false;
+        }
+        return true;
+      }
+
+      try {
+        const res = await apiPost("/api/profile/change-password", {
+          current_password,
+          new_password,
+          confirm_password
+        });
+        el.profileCurrentPw.value = "";
+        el.profileNewPw.value = "";
+        el.profileNewPwConfirm.value = "";
+        el.passwordChangeMsg.textContent = res.message || "Şifreniz başarıyla güncellendi.";
+        el.passwordChangeMsg.classList.remove("hidden");
+      } catch (err) {
+        el.passwordChangeMsg.textContent = err.message || "Şifre güncellenemedi.";
+        el.passwordChangeMsg.classList.remove("hidden");
       }
     });
 
