@@ -102,7 +102,7 @@ def init_db():
         # Varsayılan admin hesabı yoksa oluştur
         has_admin = conn.execute("SELECT 1 FROM users WHERE is_admin = 1 LIMIT 1").fetchone()
         if not has_admin:
-            admin_email = os.environ.get("PROMTALE_ADMIN_EMAIL", "admin@promtale.app")
+            admin_email = os.environ.get("PROMTALE_ADMIN_EMAIL", "admin@promtale.com")
             admin_pw = os.environ.get("PROMTALE_ADMIN_PASSWORD", "promtale123")
             existing = conn.execute("SELECT id FROM users WHERE email = ?", (admin_email,)).fetchone()
             if existing:
@@ -450,8 +450,41 @@ class StudioHandler(SimpleHTTPRequestHandler):
             if not self._require_admin():
                 return
             self._handle_admin_settings()
+        elif path == "/api/admin/change-credentials":
+            admin = self._require_admin()
+            if not admin:
+                return
+            self._handle_admin_change_credentials(admin)
         else:
             self._send_json(404, {"error": "Bilinmeyen endpoint."})
+
+    def _handle_admin_change_credentials(self, admin: dict):
+        data = self._read_json()
+        if not data:
+            self._send_json(400, {"error": "Geçersiz istek gövdesi."})
+            return
+        new_email = (data.get("email") or admin["email"]).strip().lower()
+        new_pw = data.get("password") or ""
+        if "@" not in new_email or "." not in new_email.split("@")[-1]:
+            self._send_json(400, {"error": "Geçerli bir e-posta adresi girin."})
+            return
+        if new_pw and len(new_pw) < 6:
+            self._send_json(400, {"error": "Şifre en az 6 karakter olmalıdır."})
+            return
+        try:
+            with sqlite3.connect(DB_PATH) as conn:
+                if new_pw:
+                    conn.execute(
+                        "UPDATE users SET email = ?, password_hash = ? WHERE id = ?",
+                        (new_email, hash_password(new_pw), admin["id"]),
+                    )
+                else:
+                    conn.execute("UPDATE users SET email = ? WHERE id = ?", (new_email, admin["id"]))
+                conn.commit()
+        except sqlite3.IntegrityError:
+            self._send_json(409, {"error": "Bu e-posta adresi başka bir hesapta kullanılıyor."})
+            return
+        self._send_json(200, {"ok": True, "email": new_email})
 
     def _handle_register(self):
         data = self._read_json()
