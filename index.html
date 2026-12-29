@@ -168,11 +168,22 @@
           <div class="hud-left">
             <span id="activeModeBadge" class="badge">Hayat Dersi</span>
             <span id="activeTitleBadge" class="badge badge-muted">—</span>
-          </div>
-          <div class="hud-right">
             <button id="hudChangeBtn" class="hud-change-btn" type="button" title="Yeni İçerik Getir">
               ↻ Değiştir
             </button>
+          </div>
+          <div class="hud-right">
+            <div class="transport-group sliders-inline hud-sliders">
+              <label class="mini-control" title="Kaydırma Hızı">
+                <span>Hız <strong id="speedValue">3.0</strong></span>
+                <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
+              </label>
+              <span class="transport-sep" aria-hidden="true"></span>
+              <label class="mini-control" title="Yazı Boyutu">
+                <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
+                <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
+              </label>
+            </div>
             <span id="recIndicator" class="rec-badge hidden">
               <span class="rec-dot"></span>
               REC <span id="recTimer">00:00</span>
@@ -220,18 +231,6 @@
               <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
                 ↺ Sıfırla
               </button>
-
-              <div class="transport-group sliders-inline">
-                <label class="mini-control" title="Kaydırma Hızı">
-                  <span>Hız <strong id="speedValue">3.0</strong></span>
-                  <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
-                </label>
-                <span class="transport-sep" aria-hidden="true"></span>
-                <label class="mini-control" title="Yazı Boyutu">
-                  <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
-                  <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
-                </label>
-              </div>
             </div>
 
             <div class="transport-group transport-right">

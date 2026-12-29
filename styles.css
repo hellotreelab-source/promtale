@@ -511,6 +511,14 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-sliders {
+  pointer-events: auto;
+  background: rgba(16, 22, 34, 0.82);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(10px);
 }
 
 .badge {
@@ -1979,7 +1987,7 @@ body {
   .workspace {
     position: fixed;
     top: env(safe-area-inset-top, 0px);
-    bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(102px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     flex-direction: column;
@@ -1988,7 +1996,18 @@ body {
   }
 
   .stage-hud-top {
-    padding: 8px 12px 4px;
+    padding: 8px 10px 4px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hud-sliders {
+    padding: 4px 8px;
+    gap: 8px;
+  }
+
+  .hud-sliders .mini-control input[type="range"] {
+    width: 64px;
   }
 
   .prompter-viewport {
@@ -2004,7 +2023,7 @@ body {
   .floating-cam-dock {
     position: fixed;
     left: 12px;
-    bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(112px + env(safe-area-inset-bottom, 0px));
     z-index: 28;
     display: flex;
     flex-direction: column;
@@ -2078,17 +2097,9 @@ body {
     height: 12px;
   }
 
-  /* Alt oynatma çubuğu (Hız & Boyut) sabit alt menülerin hemen üstünde */
+  /* Mobilde hız/boyut üst HUD'da olduğundan alt transport çubuğu gizlenir */
   .transport-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(102px + env(safe-area-inset-bottom, 0px));
-    z-index: 27;
-    height: 44px;
-    padding: 5px 12px;
-    gap: 0;
-    justify-content: center;
+    display: none;
   }
 
   .transport-row-top {
