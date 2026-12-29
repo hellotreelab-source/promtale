@@ -394,7 +394,7 @@
     state.lastFrameTime = null;
     state.scrollAccum = 0;
     if (!state.mediaRecorder || state.mediaRecorder.state === "inactive") {
-      el.playPauseBtn.textContent = "⏸ Duraklat";
+      el.playPauseBtn.textContent = "⏸ Dur";
     }
     state.rafId = requestAnimationFrame(tickScroll);
   }
@@ -476,7 +476,7 @@
       state.stream = stream;
       el.cameraVideo.srcObject = stream;
       el.cameraPlaceholder.classList.add("hidden");
-      el.cameraToggleBtn.textContent = "📷 Kamerayı Kapat";
+      el.cameraToggleBtn.textContent = "📷 Kapat";
       el.mobCamBtn?.classList.add("active-cam");
       if (el.mobRecBtn) el.mobRecBtn.disabled = false;
       window.VirtualBg?.refresh();
@@ -502,7 +502,7 @@
     }
     el.cameraVideo.srcObject = null;
     el.cameraPlaceholder.classList.remove("hidden");
-    el.cameraToggleBtn.textContent = "📷 Kamera Aç";
+    el.cameraToggleBtn.textContent = "📷 Kamera";
     el.mobCamBtn?.classList.remove("active-cam");
     if (el.mobRecBtn) el.mobRecBtn.disabled = true;
     window.VirtualBg?.refresh();
@@ -658,7 +658,7 @@
         state.mediaRecorder.pause();
       }
       stopScrolling();
-      el.playPauseBtn.textContent = "▶ Devam Et";
+      el.playPauseBtn.textContent = "▶ Devam";
     }
   }
 
@@ -669,7 +669,7 @@
         state.mediaRecorder.resume();
       }
       startScrolling();
-      el.playPauseBtn.textContent = "⏸ Duraklat";
+      el.playPauseBtn.textContent = "⏸ Dur";
     }
   }
 
@@ -745,13 +745,13 @@
     el.appShell.classList.remove("hidden");
     if (state.user) {
       el.userNameBadge.textContent = state.user.name;
-      el.authActionBtn.textContent = "Çıkış Yap";
-      el.panelAuthActionBtn.textContent = "Çıkış Yap";
+      el.authActionBtn.textContent = "Çıkış";
+      el.panelAuthActionBtn.textContent = "Çıkış";
       el.adminLinkBtn.classList.toggle("hidden", !state.user.is_admin);
     } else {
       el.userNameBadge.textContent = "Misafir";
-      el.authActionBtn.textContent = "Giriş Yap";
-      el.panelAuthActionBtn.textContent = "Giriş Yap";
+      el.authActionBtn.textContent = "Giriş";
+      el.panelAuthActionBtn.textContent = "Giriş";
       el.adminLinkBtn.classList.add("hidden");
     }
     syncProfileUI();
@@ -894,7 +894,7 @@
     const isAnnual = isProUser();
     if (isAnnual) {
       el.planBadgeBtn.classList.add("annual");
-      el.planBadgeText.textContent = "Yıllık Pro · Sınırsız";
+      el.planBadgeText.textContent = "Pro";
       el.mobTopPlanBtn?.classList.add("annual");
       if (el.mobTopPlanText) el.mobTopPlanText.textContent = "Pro";
       el.planBadgeBtn.title = state.user.plan_expires_at

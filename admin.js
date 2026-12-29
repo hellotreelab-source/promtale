@@ -238,5 +238,28 @@
     await checkAdminSession();
   });
 
+  const adminCredsForm = document.getElementById("adminCredsForm");
+  const newAdminEmail = document.getElementById("newAdminEmail");
+  const newAdminPassword = document.getElementById("newAdminPassword");
+  const adminCredsMsg = document.getElementById("adminCredsMsg");
+
+  adminCredsForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!adminCredsMsg) return;
+    adminCredsMsg.classList.add("hidden");
+    try {
+      const res = await api("/api/admin/change-credentials", "POST", {
+        email: newAdminEmail.value,
+        password: newAdminPassword.value
+      });
+      newAdminPassword.value = "";
+      adminCredsMsg.textContent = `Yönetici bilgileri güncellendi (${res.email}).`;
+      adminCredsMsg.classList.remove("hidden");
+    } catch (err) {
+      adminCredsMsg.textContent = err.message;
+      adminCredsMsg.classList.remove("hidden");
+    }
+  });
+
   checkAdminSession();
 })();

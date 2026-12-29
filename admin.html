@@ -127,10 +127,11 @@
     <header class="topbar">
       <div class="brand">
         <img src="assets/promtale-logo.svg" alt="PROMTALE" class="brand-logo-svg" />
-        <span class="tag">Admin Paneli</span>
+        <span class="tag">Admin</span>
       </div>
       <div class="topbar-actions">
-        <a href="/" class="ghost-btn small-btn">← Stüdyoya Git</a>
+        <a href="/" class="ghost-btn small-btn">Ana Sayfa</a>
+        <a href="/index.html" class="ghost-btn small-btn">Stüdyo</a>
         <button id="adminRefreshBtn" class="ghost-btn small-btn" type="button">↻ Yenile</button>
         <button id="adminLogoutBtn" class="ghost-btn small-btn" type="button">Çıkış</button>
       </div>
@@ -182,16 +183,16 @@
             <label class="field-label" for="setPackageName">Android Paket Adı</label>
             <input id="setPackageName" class="text-input" type="text" required />
 
-            <button class="primary-btn full-width" type="submit">Ayarları Kaydet</button>
+            <button class="primary-btn full-width" type="submit">Kaydet</button>
           </form>
           <p id="settingsSavedMsg" class="plan-notice hidden"></p>
         </section>
 
         <!-- Kullanıcılar & Paket Yönetimi -->
         <section class="panel-card">
-          <div class="panel-head">
-            <h3>Kullanıcılar &amp; Hak Yönetimi</h3>
-            <input id="userSearchInput" class="inline-input" style="width: 190px;" type="search" placeholder="İsim veya e-posta ara..." />
+          <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
+            <h3>Kullanıcılar &amp; Haklar</h3>
+            <input id="userSearchInput" class="inline-input" style="flex:1;min-width:140px;max-width:220px;" type="search" placeholder="İsim veya e-posta..." />
           </div>
           <div class="table-wrap">
             <table>
@@ -252,7 +253,7 @@
             <label class="field-label" for="newContestTheme">Tema</label>
             <input id="newContestTheme" class="text-input" type="text" placeholder="Örn: Sabır, Cesaret, Serbest" value="Serbest" />
 
-            <button class="primary-btn full-width" type="submit">Yarışmayı Başlat</button>
+            <button class="primary-btn full-width" type="submit">Başlat</button>
           </form>
         </section>
 
@@ -277,6 +278,27 @@
           </div>
         </section>
       </div>
+      <!-- Yönetici Giriş Bilgileri -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <h3>Yönetici Giriş Bilgileri</h3>
+          <span class="tag">Güvenlik</span>
+        </div>
+        <form id="adminCredsForm" class="admin-creds-form">
+          <div class="profile-two-col">
+            <div>
+              <label class="field-label" for="newAdminEmail">Yönetici E-posta</label>
+              <input id="newAdminEmail" class="text-input" type="email" placeholder="admin@promtale.com" required />
+            </div>
+            <div>
+              <label class="field-label" for="newAdminPassword">Yeni Şifre (opsiyonel)</label>
+              <input id="newAdminPassword" class="text-input" type="password" placeholder="En az 6 karakter" />
+            </div>
+          </div>
+          <button class="primary-btn" type="submit" style="margin-top:8px;">Bilgileri Güncelle</button>
+        </form>
+        <p id="adminCredsMsg" class="plan-notice hidden"></p>
+      </section>
     </main>
   </div>
 

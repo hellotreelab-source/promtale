@@ -2149,4 +2149,46 @@ body {
   .plan-grid {
     grid-template-columns: 1fr;
   }
+
+  .modal-card {
+    width: calc(100vw - 20px);
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-main {
+    padding: 12px;
+  }
+
+  .admin-shell .topbar {
+    position: static;
+    height: auto;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .admin-shell .topbar-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+button,
+.ghost-btn,
+.primary-btn,
+.record-btn,
+.tab-btn,
+.seg-btn {
+  white-space: nowrap;
 }

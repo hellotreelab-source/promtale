@@ -83,9 +83,9 @@
       </div>
 
       <nav class="mode-tabs" aria-label="İçerik Modları">
-        <button class="tab-btn active" data-mode="lesson" type="button">Hayat Dersi</button>
-        <button class="tab-btn" data-mode="poem" type="button">Şiir</button>
-        <button class="tab-btn" data-mode="custom" type="button">Kendi Yazın</button>
+        <button class="tab-btn active" data-mode="lesson" type="button" title="Hayat Dersi">Ders</button>
+        <button class="tab-btn" data-mode="poem" type="button" title="Anonim Şiir">Şiir</button>
+        <button class="tab-btn" data-mode="custom" type="button" title="Kendi Yazın">Yazın</button>
       </nav>
 
       <button id="mobTopPlanBtn" class="mob-top-plan-btn" type="button" title="Paket ve Haklar">
@@ -94,21 +94,21 @@
 
       <div class="topbar-actions">
         <div class="segmented" role="group" aria-label="Kamera Modu">
-          <button id="topCamColorBtn" class="seg-btn active" data-cam-filter="color" type="button" title="Renkli Kamera">Renkli Kamera</button>
-          <button id="topCamBwBtn" class="seg-btn" data-cam-filter="bw" type="button" title="Siyah-Beyaz Kamera">Siyah-Beyaz Kamera</button>
+          <button id="topCamColorBtn" class="seg-btn active" data-cam-filter="color" type="button" title="Renkli Kamera">Renkli</button>
+          <button id="topCamBwBtn" class="seg-btn" data-cam-filter="bw" type="button" title="Siyah-Beyaz Kamera">S/B</button>
         </div>
 
         <button id="openContestsBtn" class="ghost-btn small-btn" type="button" title="Şiir & Hayat Dersi Yarışmaları">
-          🏆 Yarışmalar
+          🏆 Yarışma
         </button>
 
         <button id="planBadgeBtn" class="plan-pill" type="button" title="Paket ve Kullanım Hakkı">
-          <span id="planBadgeText">Ücretsiz: 5 Hak</span>
+          <span id="planBadgeText">5 Hak</span>
         </button>
 
         <div class="user-pill" id="userPill">
           <span id="userNameBadge" class="user-name">Misafir</span>
-          <button id="authActionBtn" class="ghost-btn small-btn" type="button">Giriş Yap</button>
+          <button id="authActionBtn" class="ghost-btn small-btn" type="button">Giriş</button>
         </div>
 
         <a id="adminLinkBtn" href="admin.html" class="ghost-btn small-btn hidden" title="Admin Paneli">Admin</a>
@@ -184,7 +184,7 @@
         <!-- Alt Kontrol Çubuğu -->
         <div class="transport-bar">
           <div class="transport-group transport-primary">
-            <button id="cameraToggleBtn" class="ghost-btn" type="button">📷 Kamera Aç</button>
+            <button id="cameraToggleBtn" class="ghost-btn" type="button" title="Kamerayı Aç / Kapat">📷 Kamera</button>
             <button id="playPauseBtn" class="primary-btn" type="button" title="Geri sayım ile başlat / Duraklat / Devam et (Space)">
               ▶ Başlat
             </button>
@@ -192,7 +192,7 @@
               ■ Bitir
             </button>
             <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
-              ↺ Başa Sar
+              ↺ Sıfırla
             </button>
           </div>
 
@@ -210,7 +210,7 @@
 
           <div class="transport-group transport-right">
             <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
-              <span class="audio-btn-text">🎵 Fon Sesi</span>
+              <span class="audio-btn-text">🎵 Fon</span>
               <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
               <span class="audio-btn-state">Kapalı</span>
             </button>
