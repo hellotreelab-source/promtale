@@ -181,7 +181,7 @@
           </button>
         </div>
 
-        <!-- Alt Kontrol Çubuğu (2 Satır: Üst İşlemler / Alt Hız & Boyut) -->
+        <!-- Alt Kontrol Çubuğu (2 Satır: Üst Kontroller + Hız/Boyut | Alt Araç Butonları) -->
         <div class="transport-bar">
           <div class="transport-row-top">
             <div class="transport-group transport-primary">
@@ -195,6 +195,18 @@
               <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
                 ↺ Sıfırla
               </button>
+
+              <div class="transport-group sliders-inline">
+                <label class="mini-control" title="Kaydırma Hızı">
+                  <span>Hız <strong id="speedValue">3.0</strong></span>
+                  <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
+                </label>
+                <span class="transport-sep" aria-hidden="true"></span>
+                <label class="mini-control" title="Yazı Boyutu">
+                  <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
+                  <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
+                </label>
+              </div>
             </div>
 
             <div class="transport-group transport-right">
@@ -210,23 +222,12 @@
           </div>
 
           <div class="transport-row-bottom">
-            <div class="transport-group sliders-inline">
-              <label class="mini-control" title="Kaydırma Hızı">
-                <span>Hız <strong id="speedValue">3.0</strong></span>
-                <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
-              </label>
-              <span class="transport-sep" aria-hidden="true"></span>
-              <label class="mini-control" title="Yazı Boyutu">
-                <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
-                <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
-              </label>
-            </div>
-
             <div class="transport-group transport-tool-btns">
               <button id="openFilesModalBtn" class="ghost-btn small-btn" type="button" title="Kaydedilen Videolarım">📁 Dosyalar</button>
               <button id="openContentToolBtn" class="ghost-btn small-btn" type="button" title="Ders, Şiir ve Kendi Metnin">✍ İçerik</button>
               <button id="openAudioToolBtn" class="ghost-btn small-btn" type="button" title="Fon Müziği ve Ses Değiştirici">🎧 Ses</button>
               <button id="openBgToolBtn" class="ghost-btn small-btn" type="button" title="Arka Plan Temaları ve Kamera Ayarları">🖼 Arka Plan</button>
+              <button id="openFontToolBtn" class="ghost-btn small-btn" type="button" title="Yazı Tipi ve Font Seçenekleri">🔤 Font</button>
             </div>
           </div>
         </div>
@@ -538,6 +539,27 @@
               <span>Başlatırken 3 sn geri sayım</span>
               <input id="countdownToggle" type="checkbox" checked />
             </label>
+          </div>
+        </section>
+
+        <section class="panel-card" id="fontCard">
+          <div class="panel-head">
+            <h3>Yazı Tipi &amp; Font</h3>
+            <span class="tag">Prompter</span>
+          </div>
+          <label class="field-label">Yazı Tipi Seçimi</label>
+          <div class="bg-theme-grid" id="fontFamilyGrid" role="group" aria-label="Yazı Tipi">
+            <button class="bg-theme-btn active" data-font="'Plus Jakarta Sans', sans-serif" type="button" style="font-family:'Plus Jakarta Sans',sans-serif;">Modern (Jakarta)</button>
+            <button class="bg-theme-btn" data-font="Georgia, serif" type="button" style="font-family:Georgia,serif;">Klasik Şiir (Serif)</button>
+            <button class="bg-theme-btn" data-font="'Segoe UI', Arial, sans-serif" type="button" style="font-family:'Segoe UI',Arial,sans-serif;">Net (Sans)</button>
+            <button class="bg-theme-btn" data-font="'Courier New', monospace" type="button" style="font-family:'Courier New',monospace;">Daktilo (Mono)</button>
+          </div>
+          <label class="field-label" style="margin-top:10px;">Hızlı Boyut</label>
+          <div class="bg-theme-grid" id="fontSizeQuickGrid">
+            <button class="bg-theme-btn" data-fsize="28" type="button">Küçük (28px)</button>
+            <button class="bg-theme-btn active" data-fsize="38" type="button">Orta (38px)</button>
+            <button class="bg-theme-btn" data-fsize="48" type="button">Büyük (48px)</button>
+            <button class="bg-theme-btn" data-fsize="58" type="button">Çok Büyük (58px)</button>
           </div>
         </section>
 

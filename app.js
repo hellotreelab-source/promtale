@@ -75,6 +75,9 @@
     openContentToolBtn: document.getElementById("openContentToolBtn"),
     openAudioToolBtn: document.getElementById("openAudioToolBtn"),
     openBgToolBtn: document.getElementById("openBgToolBtn"),
+    openFontToolBtn: document.getElementById("openFontToolBtn"),
+    fontFamilyGrid: document.getElementById("fontFamilyGrid"),
+    fontSizeQuickGrid: document.getElementById("fontSizeQuickGrid"),
     closeToolsModalBtn: document.getElementById("closeToolsModalBtn"),
     sidePanel: document.getElementById("sidePanel"),
     stageWrap: document.getElementById("stageWrap"),
@@ -1128,9 +1131,43 @@
       }
     });
 
+    const openToolSection = (title, expandIds) => {
+      if (!el.studioToolsModal) return;
+      if (el.toolsModalTitle) el.toolsModalTitle.textContent = title;
+      el.studioToolsModal.classList.remove("hidden");
+
+      const cards = el.studioToolsModal.querySelectorAll(".panel-card");
+      cards.forEach((card) => {
+        const shouldOpen = expandIds.includes(card.id);
+        card.style.display = shouldOpen ? "" : "none";
+        if (!shouldOpen) return;
+        if (card.id === "filesCard") {
+          el.filesBody?.classList.remove("collapsed");
+          el.filesToggleBtn?.setAttribute("aria-expanded", "true");
+          if (el.filesChevron) el.filesChevron.textContent = "▾";
+          return;
+        }
+        const body = card.querySelector(":scope > .panel-collapsible");
+        const head = card.querySelector(":scope > .panel-acc-head");
+        const chev = head?.querySelector(".files-chevron");
+        if (body && head) {
+          body.classList.remove("collapsed");
+          head.classList.add("open");
+          head.setAttribute("aria-expanded", "true");
+          if (chev) chev.textContent = "▾";
+        }
+      });
+    };
+
     // Mod sekmeleri
     el.tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        setMode(mode);
+        if (mode === "custom") {
+          openToolSection("Kendi Metnin", ["customControls"]);
+        }
+      });
     });
 
     // Panel aç/kapa
@@ -1339,6 +1376,7 @@
       state.customTitle = el.customTitleInput.value.trim() || "Kendi Metnim";
       state.customText = el.customTextInput.value;
       updatePrompterContent();
+      el.studioToolsModal?.classList.add("hidden");
       if (window.innerWidth <= 960) {
         el.sidePanel.classList.add("collapsed");
       }
@@ -1359,6 +1397,7 @@
       state.customTitle = title;
       state.customText = text;
       updatePrompterContent();
+      el.studioToolsModal?.classList.add("hidden");
       if (window.innerWidth <= 960) {
         el.sidePanel.classList.add("collapsed");
       }
@@ -1646,35 +1685,6 @@
     el.mobContestBtn?.addEventListener("click", () => openContestModal());
     el.closeContestModalBtn?.addEventListener("click", () => el.contestModal.classList.add("hidden"));
 
-    const openToolSection = (title, expandIds) => {
-      if (!el.studioToolsModal) return;
-      if (el.toolsModalTitle) el.toolsModalTitle.textContent = title;
-      el.studioToolsModal.classList.remove("hidden");
-
-      const cards = el.studioToolsModal.querySelectorAll(".panel-card");
-      cards.forEach((card) => {
-        const shouldOpen = expandIds.includes(card.id);
-        if (card.id === "filesCard") {
-          el.filesBody?.classList.toggle("collapsed", !shouldOpen);
-          el.filesToggleBtn?.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-          if (el.filesChevron) el.filesChevron.textContent = shouldOpen ? "▾" : "▸";
-          return;
-        }
-        const body = card.querySelector(":scope > .panel-collapsible");
-        const head = card.querySelector(":scope > .panel-acc-head");
-        const chev = head?.querySelector(".files-chevron");
-        if (body && head) {
-          body.classList.toggle("collapsed", !shouldOpen);
-          head.classList.toggle("open", shouldOpen);
-          head.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-          if (chev) chev.textContent = shouldOpen ? "▾" : "▸";
-        }
-      });
-
-      const firstOpen = expandIds.map((id) => document.getElementById(id)).find((n) => n && !n.classList.contains("hidden"));
-      firstOpen?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-
     el.openFilesModalBtn?.addEventListener("click", () => {
       openToolSection("Dosyalarım (Videolar)", ["filesCard"]);
     });
@@ -1690,6 +1700,32 @@
 
     el.openBgToolBtn?.addEventListener("click", () => {
       openToolSection("Arka Plan & Kamera Ayarları", ["camSettingsCard"]);
+    });
+
+    el.openFontToolBtn?.addEventListener("click", () => {
+      openToolSection("Yazı Tipi & Font Seçenekleri", ["fontCard"]);
+    });
+
+    el.fontFamilyGrid?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-font]");
+      if (!btn) return;
+      el.prompterTrack.style.fontFamily = btn.dataset.font;
+      el.fontFamilyGrid.querySelectorAll("[data-font]").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+
+    el.fontSizeQuickGrid?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-fsize]");
+      if (!btn) return;
+      const sz = parseInt(btn.dataset.fsize, 10);
+      state.fontSize = sz;
+      el.fontSizeRange.value = String(sz);
+      el.fontSizeValue.textContent = String(sz);
+      el.prompterTrack.style.fontSize = `${sz}px`;
+      el.fontSizeQuickGrid.querySelectorAll("[data-fsize]").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
     });
 
     el.closeToolsModalBtn?.addEventListener("click", () => {
