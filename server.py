@@ -242,7 +242,7 @@ def send_email(to_email: str, subject: str, html_body: str, text_body: str = "")
     port = int(os.environ.get("SMTP_PORT", "587") or "587")
     user = os.environ.get("SMTP_USER", "").strip()
     password = os.environ.get("SMTP_PASSWORD", "")
-    from_email = os.environ.get("SMTP_FROM_EMAIL", user or "iletisim@promtale.com").strip()
+    from_email = os.environ.get("SMTP_FROM_EMAIL", user or "info@promtale.com").strip()
     from_name = os.environ.get("SMTP_FROM_NAME", "Promtale").strip()
 
     if not (host and user and password):
