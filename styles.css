@@ -746,7 +746,14 @@ body {
 .transport-row-bottom {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transport-tool-btns {
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .tools-modal-card {
@@ -2090,6 +2097,10 @@ body {
 
   .transport-row-bottom {
     width: 100%;
+  }
+
+  .transport-tool-btns {
+    display: none;
   }
 
   .transport-bar #playPauseBtn,

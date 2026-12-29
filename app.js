@@ -70,8 +70,11 @@
     togglePanelBtn: document.getElementById("togglePanelBtn"),
     closeSheetBtn: document.getElementById("closeSheetBtn"),
     studioToolsModal: document.getElementById("studioToolsModal"),
-    openToolsModalBtn: document.getElementById("openToolsModalBtn"),
+    toolsModalTitle: document.getElementById("toolsModalTitle"),
     openFilesModalBtn: document.getElementById("openFilesModalBtn"),
+    openContentToolBtn: document.getElementById("openContentToolBtn"),
+    openAudioToolBtn: document.getElementById("openAudioToolBtn"),
+    openBgToolBtn: document.getElementById("openBgToolBtn"),
     closeToolsModalBtn: document.getElementById("closeToolsModalBtn"),
     sidePanel: document.getElementById("sidePanel"),
     stageWrap: document.getElementById("stageWrap"),
@@ -1643,17 +1646,50 @@
     el.mobContestBtn?.addEventListener("click", () => openContestModal());
     el.closeContestModalBtn?.addEventListener("click", () => el.contestModal.classList.add("hidden"));
 
-    el.openToolsModalBtn?.addEventListener("click", () => {
-      el.studioToolsModal?.classList.remove("hidden");
-    });
+    const openToolSection = (title, expandIds) => {
+      if (!el.studioToolsModal) return;
+      if (el.toolsModalTitle) el.toolsModalTitle.textContent = title;
+      el.studioToolsModal.classList.remove("hidden");
+
+      const cards = el.studioToolsModal.querySelectorAll(".panel-card");
+      cards.forEach((card) => {
+        const shouldOpen = expandIds.includes(card.id);
+        if (card.id === "filesCard") {
+          el.filesBody?.classList.toggle("collapsed", !shouldOpen);
+          el.filesToggleBtn?.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          if (el.filesChevron) el.filesChevron.textContent = shouldOpen ? "▾" : "▸";
+          return;
+        }
+        const body = card.querySelector(":scope > .panel-collapsible");
+        const head = card.querySelector(":scope > .panel-acc-head");
+        const chev = head?.querySelector(".files-chevron");
+        if (body && head) {
+          body.classList.toggle("collapsed", !shouldOpen);
+          head.classList.toggle("open", shouldOpen);
+          head.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          if (chev) chev.textContent = shouldOpen ? "▾" : "▸";
+        }
+      });
+
+      const firstOpen = expandIds.map((id) => document.getElementById(id)).find((n) => n && !n.classList.contains("hidden"));
+      firstOpen?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
 
     el.openFilesModalBtn?.addEventListener("click", () => {
-      el.studioToolsModal?.classList.remove("hidden");
-      if (el.filesBody && el.filesBody.classList.contains("collapsed")) {
-        el.filesBody.classList.remove("collapsed");
-        el.filesToggleBtn?.setAttribute("aria-expanded", "true");
-        if (el.filesChevron) el.filesChevron.textContent = "▾";
-      }
+      openToolSection("Dosyalarım (Videolar)", ["filesCard"]);
+    });
+
+    el.openContentToolBtn?.addEventListener("click", () => {
+      const activeId = state.mode === "lesson" ? "lessonControls" : state.mode === "poem" ? "poemControls" : "customControls";
+      openToolSection("İçerik & Metin", [activeId]);
+    });
+
+    el.openAudioToolBtn?.addEventListener("click", () => {
+      openToolSection("Fon Müziği & Ses Efekti", ["bgAudioCard", "voiceChangerCard"]);
+    });
+
+    el.openBgToolBtn?.addEventListener("click", () => {
+      openToolSection("Arka Plan & Kamera Ayarları", ["camSettingsCard"]);
     });
 
     el.closeToolsModalBtn?.addEventListener("click", () => {

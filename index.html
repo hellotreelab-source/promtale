@@ -198,8 +198,6 @@
             </div>
 
             <div class="transport-group transport-right">
-              <button id="openFilesModalBtn" class="ghost-btn" type="button" title="Kaydedilen Videolarım">📁 Dosyalar</button>
-              <button id="openToolsModalBtn" class="ghost-btn" type="button" title="İçerik, Fon, Ses ve Arka Plan Ayarları">🎛 Araçlar</button>
               <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
                 <span class="audio-btn-text">🎵 Fon</span>
                 <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
@@ -222,6 +220,13 @@
                 <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
                 <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
               </label>
+            </div>
+
+            <div class="transport-group transport-tool-btns">
+              <button id="openFilesModalBtn" class="ghost-btn small-btn" type="button" title="Kaydedilen Videolarım">📁 Dosyalar</button>
+              <button id="openContentToolBtn" class="ghost-btn small-btn" type="button" title="Ders, Şiir ve Kendi Metnin">✍ İçerik</button>
+              <button id="openAudioToolBtn" class="ghost-btn small-btn" type="button" title="Fon Müziği ve Ses Değiştirici">🎧 Ses</button>
+              <button id="openBgToolBtn" class="ghost-btn small-btn" type="button" title="Arka Plan Temaları ve Kamera Ayarları">🖼 Arka Plan</button>
             </div>
           </div>
         </div>
@@ -422,7 +427,7 @@
         </section>
 
         <!-- Arka Plan Ses Efektleri -->
-        <section class="panel-card">
+        <section class="panel-card" id="bgAudioCard">
           <div class="panel-head">
             <h3>Arka Plan Ses Efekti</h3>
             <button id="bgAudioToggleBtn" class="ghost-btn small-btn" type="button">Aç</button>
@@ -475,7 +480,7 @@
         </section>
 
         <!-- Kamera & Görünüm Ayarları -->
-        <section class="panel-card">
+        <section class="panel-card" id="camSettingsCard">
           <div class="panel-head">
             <h3>Kamera &amp; Görünüm</h3>
           </div>
