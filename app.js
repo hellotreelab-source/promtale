@@ -1751,7 +1751,7 @@
     el.closeContestModalBtn?.addEventListener("click", () => el.contestModal.classList.add("hidden"));
 
     el.openFilesModalBtn?.addEventListener("click", () => {
-      openToolSection("Dosyalarım (Videolar)", ["filesCard"]);
+      openToolSection("Çalışmalarım (Videolar)", ["filesCard"]);
     });
 
     el.openContentToolBtn?.addEventListener("click", () => {
