@@ -96,11 +96,14 @@
         <img src="assets/promtale-logo.svg" alt="PROMTALE — Your Story. Your Voice." class="brand-logo-svg" />
       </div>
 
-      <nav class="mode-tabs" aria-label="İçerik Modları">
-        <button class="tab-btn active" data-mode="lesson" type="button" title="Hayat Dersi">Ders</button>
-        <button class="tab-btn" data-mode="poem" type="button" title="Anonim Şiir">Şiir</button>
-        <button class="tab-btn" data-mode="custom" type="button" title="Kendi Yazın">Yazın</button>
-      </nav>
+      <div class="mode-tabs-wrap">
+        <nav class="mode-tabs" aria-label="İçerik Modları">
+          <button class="tab-btn active" data-mode="lesson" type="button" title="Hayat Dersi">Ders</button>
+          <button class="tab-btn" data-mode="poem" type="button" title="Anonim Şiir">Şiir</button>
+          <button class="tab-btn" data-mode="custom" type="button" title="Kendi Yazın">Yazın</button>
+        </nav>
+        <button id="openContentToolBtn" class="ghost-btn small-btn top-content-btn" type="button" title="Ders, Şiir ve Kendi Metnin Ayarları">✍ İçerik</button>
+      </div>
 
       <button id="mobTopPlanBtn" class="mob-top-plan-btn" type="button" title="Paket ve Haklar">
         ★ <span id="mobTopPlanText">Paket</span>
@@ -252,7 +255,6 @@
 
           <div class="transport-row-bottom">
             <div class="transport-group transport-tool-btns">
-              <button id="openContentToolBtn" class="ghost-btn small-btn" type="button" title="Ders, Şiir ve Kendi Metnin">✍ İçerik</button>
               <button id="openVoiceToolBtn" class="ghost-btn small-btn" type="button" title="Ses Değiştirici Efektleri">🎙 Ses Değiştirici</button>
               <button id="openBgToolBtn" class="ghost-btn small-btn" type="button" title="Arka Plan Temaları ve Kamera Ayarları">🖼 Arka Plan</button>
             </div>

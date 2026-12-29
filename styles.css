@@ -521,6 +521,16 @@ body {
   backdrop-filter: blur(10px);
 }
 
+.mode-tabs-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-content-btn {
+  padding: 6px 10px;
+}
+
 .hud-font-btn {
   padding: 3px 8px;
   border-radius: 999px;
