@@ -1209,6 +1209,7 @@
         const shouldOpen = expandIds.includes(card.id);
         card.style.display = shouldOpen ? "" : "none";
         if (!shouldOpen) return;
+        card.classList.remove("hidden");
         if (card.id === "filesCard") {
           el.filesBody?.classList.remove("collapsed");
           el.filesToggleBtn?.setAttribute("aria-expanded", "true");
@@ -1777,8 +1778,8 @@
     });
 
     el.openContentToolBtn?.addEventListener("click", () => {
-      const activeId = state.mode === "lesson" ? "lessonControls" : state.mode === "poem" ? "poemControls" : "customControls";
-      openToolSection("İçerik & Metin", [activeId]);
+      const targetId = state.mode === "poem" ? "poemControls" : "lessonControls";
+      openToolSection("İçerik Ayarları (Ders & Şiir)", [targetId]);
     });
 
     el.openAudioToolBtn?.addEventListener("click", () => {
