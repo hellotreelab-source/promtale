@@ -80,6 +80,7 @@
     openFilesModalBtn: document.getElementById("topFilesBtn"),
     openContentToolBtn: document.getElementById("openContentToolBtn"),
     openAudioToolBtn: document.getElementById("openAudioToolBtn"),
+    openVoiceToolBtn: document.getElementById("openVoiceToolBtn"),
     openBgToolBtn: document.getElementById("openBgToolBtn"),
     openFontToolBtn: document.getElementById("openFontToolBtn"),
     fontFamilyGrid: document.getElementById("fontFamilyGrid"),
@@ -1768,7 +1769,11 @@
     });
 
     el.openAudioToolBtn?.addEventListener("click", () => {
-      openToolSection("Fon Müziği & Ses Efekti", ["bgAudioCard", "voiceChangerCard"]);
+      openToolSection("Arka Plan Fon Müziği", ["bgAudioCard"]);
+    });
+
+    el.openVoiceToolBtn?.addEventListener("click", () => {
+      openToolSection("Ses Değiştirici (Ses Tonu)", ["voiceChangerCard"]);
     });
 
     el.openBgToolBtn?.addEventListener("click", () => {
