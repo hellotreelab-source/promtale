@@ -52,6 +52,11 @@
     registerEmail: document.getElementById("registerEmail"),
     registerPassword: document.getElementById("registerPassword"),
     registerPasswordConfirm: document.getElementById("registerPasswordConfirm"),
+    verifyEmailForm: document.getElementById("verifyEmailForm"),
+    verifyTargetEmail: document.getElementById("verifyTargetEmail"),
+    verifyCodeInput: document.getElementById("verifyCodeInput"),
+    resendVerifyBtn: document.getElementById("resendVerifyBtn"),
+    backToAuthBtn: document.getElementById("backToAuthBtn"),
     guestContinueBtn: document.getElementById("guestContinueBtn"),
     userNameBadge: document.getElementById("userNameBadge"),
     authActionBtn: document.getElementById("authActionBtn"),
@@ -744,6 +749,18 @@
     el.authRegisterTab.setAttribute("aria-selected", String(!isLogin));
     el.loginForm.classList.toggle("hidden", !isLogin);
     el.registerForm.classList.toggle("hidden", isLogin);
+    el.verifyEmailForm?.classList.add("hidden");
+  }
+
+  let pendingVerifyEmail = "";
+  function showVerifyEmailStep(email, infoText) {
+    pendingVerifyEmail = email || "";
+    el.loginForm.classList.add("hidden");
+    el.registerForm.classList.add("hidden");
+    el.verifyEmailForm?.classList.remove("hidden");
+    if (el.verifyTargetEmail) el.verifyTargetEmail.textContent = pendingVerifyEmail;
+    if (el.verifyCodeInput) el.verifyCodeInput.value = "";
+    if (infoText) showAuthMessage(infoText, "info");
   }
 
   function enterStudio(user) {
@@ -986,7 +1003,9 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || "İşlem başarısız oldu.");
+      const err = new Error(data.error || "İşlem başarısız oldu.");
+      err.data = data;
+      throw err;
     }
     return data;
   }
@@ -1069,6 +1088,10 @@
         el.loginPassword.value = "";
         enterStudio(data.user);
       } catch (err) {
+        if (err.data?.requires_verification && err.data?.email) {
+          showVerifyEmailStep(err.data.email, err.message);
+          return;
+        }
         showAuthMessage(err.message, "error");
       }
     });
@@ -1088,10 +1111,45 @@
         });
         el.registerPassword.value = "";
         el.registerPasswordConfirm.value = "";
+        if (data.requires_verification) {
+          const hint = data.dev_code ? ` (Test Kodu: ${data.dev_code})` : "";
+          showVerifyEmailStep(data.email, `${data.message || "Doğrulama kodu gönderildi."}${hint}`);
+          return;
+        }
         enterStudio(data.user);
       } catch (err) {
         showAuthMessage(err.message, "error");
       }
+    });
+
+    el.verifyEmailForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMessage();
+      try {
+        const data = await apiPost("/api/verify-email", {
+          email: pendingVerifyEmail,
+          code: el.verifyCodeInput?.value || ""
+        });
+        enterStudio(data.user);
+      } catch (err) {
+        showAuthMessage(err.message, "error");
+      }
+    });
+
+    el.resendVerifyBtn?.addEventListener("click", async () => {
+      if (!pendingVerifyEmail) return;
+      clearAuthMessage();
+      try {
+        const data = await apiPost("/api/resend-verification", { email: pendingVerifyEmail });
+        const hint = data.dev_code ? ` (Test Kodu: ${data.dev_code})` : "";
+        showAuthMessage(`${data.message || "Yeni kod gönderildi."}${hint}`, "info");
+      } catch (err) {
+        showAuthMessage(err.message, "error");
+      }
+    });
+
+    el.backToAuthBtn?.addEventListener("click", () => {
+      setAuthTab("register");
     });
 
     el.guestContinueBtn.addEventListener("click", () => enterStudio(null));

@@ -62,6 +62,20 @@
         <button id="registerSubmitBtn" class="primary-btn full-width auth-submit" type="submit">Hesap Oluştur</button>
       </form>
 
+      <!-- E-posta Doğrulama Formu -->
+      <form id="verifyEmailForm" class="auth-form hidden" novalidate>
+        <p class="auth-tagline" style="margin-bottom:8px;">
+          <strong id="verifyTargetEmail" style="color:#fbbf24;"></strong> adresine gönderilen 6 haneli doğrulama kodunu girin.
+        </p>
+        <label class="field-label" for="verifyCodeInput">Doğrulama Kodu</label>
+        <input id="verifyCodeInput" class="text-input" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" required style="text-align:center;font-size:18px;letter-spacing:4px;font-weight:700;" />
+        <button id="verifySubmitBtn" class="primary-btn full-width auth-submit" type="submit">Doğrula ve Giriş Yap</button>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
+          <button id="resendVerifyBtn" class="ghost-btn small-btn" type="button">Kodu Tekrar Gönder</button>
+          <button id="backToAuthBtn" class="ghost-btn small-btn" type="button">← Geri Dön</button>
+        </div>
+      </form>
+
       <div class="auth-divider"><span>veya</span></div>
 
       <button id="guestContinueBtn" class="ghost-btn full-width" type="button">

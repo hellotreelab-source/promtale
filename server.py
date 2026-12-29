@@ -1,17 +1,22 @@
 """Promtale yerel sunucusu ve SQLite tabanlı kimlik doğrulama API'si."""
 from datetime import datetime, timedelta, timezone
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from http import cookies
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import hashlib
 import hmac
+import html
 import json
 import os
 import re
 import secrets
+import smtplib
 import socket
 import sqlite3
 import sys
+import threading
 import urllib.error
 import urllib.request
 
@@ -68,6 +73,12 @@ def init_db():
             conn.execute("ALTER TABLE users ADD COLUMN country TEXT DEFAULT ''")
         if "city" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN city TEXT DEFAULT ''")
+        if "email_verified" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
+        if "verify_code" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN verify_code TEXT DEFAULT ''")
+        if "verify_code_expires" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN verify_code_expires TEXT DEFAULT ''")
 
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_unique ON users(LOWER(username)) WHERE username != ''"
@@ -220,6 +231,164 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
     candidate = hash_password(password, salt).split("$", 1)[1]
     return hmac.compare_digest(candidate, expected_hex)
+
+
+def _smtp_is_configured() -> bool:
+    return bool(os.environ.get("SMTP_HOST") and os.environ.get("SMTP_USER") and os.environ.get("SMTP_PASSWORD"))
+
+
+def send_email(to_email: str, subject: str, html_body: str, text_body: str = "") -> tuple[bool, str | None]:
+    host = os.environ.get("SMTP_HOST", "").strip()
+    port = int(os.environ.get("SMTP_PORT", "587") or "587")
+    user = os.environ.get("SMTP_USER", "").strip()
+    password = os.environ.get("SMTP_PASSWORD", "")
+    from_email = os.environ.get("SMTP_FROM_EMAIL", user or "iletisim@promtale.com").strip()
+    from_name = os.environ.get("SMTP_FROM_NAME", "Promtale").strip()
+
+    if not (host and user and password):
+        return False, "SMTP yapılandırılmamış."
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = f"{from_name} <{from_email}>"
+    msg["To"] = to_email
+    if text_body:
+        msg.attach(MIMEText(text_body, "plain", "utf-8"))
+    msg.attach(MIMEText(html_body, "html", "utf-8"))
+
+    try:
+        if port == 465:
+            with smtplib.SMTP_SSL(host, port, timeout=12) as srv:
+                srv.login(user, password)
+                srv.sendmail(from_email, [to_email], msg.as_string())
+        else:
+            with smtplib.SMTP(host, port, timeout=12) as srv:
+                srv.ehlo()
+                srv.starttls()
+                srv.login(user, password)
+                srv.sendmail(from_email, [to_email], msg.as_string())
+        return True, None
+    except Exception as exc:
+        print(f"[MAIL_ERR] {to_email}: {exc}", flush=True)
+        return False, str(exc)
+
+
+def send_verification_email(to_email: str, name: str, code: str) -> tuple[bool, str | None]:
+    safe_name = html.escape(name or "Şair")
+    safe_code = html.escape(code)
+    subject = f"Promtale E-posta Doğrulama Kodun: {code}"
+    text_body = (
+        f"Merhaba {name},\n\n"
+        f"Promtale hesabını doğrulamak için 6 haneli kodun: {code}\n"
+        "Bu kod 15 dakika boyunca geçerlidir.\n\n"
+        "Promtale — Your Story. Your Voice.\nhttps://www.promtale.com"
+    )
+    html_body = f"""
+    <div style="margin:0;padding:24px;background:#090b0f;font-family:'Segoe UI',Arial,sans-serif;color:#f8fafc;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#12151c;border:1px solid rgba(251,191,36,0.28);border-radius:16px;overflow:hidden;">
+        <tr>
+          <td style="padding:24px 28px;text-align:center;background:linear-gradient(135deg,#181c24,#0f1218);border-bottom:1px solid rgba(251,191,36,0.18);">
+            <img src="https://www.promtale.com/assets/promtale-logo.jpg" alt="Promtale" style="height:44px;border-radius:8px;" />
+            <div style="margin-top:8px;font-size:12px;color:#fbbf24;letter-spacing:1px;font-weight:700;">YOUR STORY. YOUR VOICE.</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px;">
+            <h2 style="margin:0 0 10px;font-size:20px;color:#ffffff;">Merhaba {safe_name},</h2>
+            <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#cbd5e1;">
+              Promtale stüdyo hesabını aktifleştirmek için aşağıdaki 6 haneli doğrulama kodunu kayıt ekranına gir:
+            </p>
+            <div style="margin:20px 0;padding:18px;text-align:center;background:#090b0f;border:1px dashed rgba(251,191,36,0.55);border-radius:12px;">
+              <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#fbbf24;">{safe_code}</span>
+            </div>
+            <p style="margin:0;font-size:12px;color:#94a3b8;">Bu kod 15 dakika boyunca geçerlidir. Eğer bu işlemi sen yapmadıysan bu e-postayı görmezden gelebilirsin.</p>
+          </td>
+        </tr>
+      </table>
+    </div>
+    """
+    return send_email(to_email, subject, html_body, text_body)
+
+
+def send_welcome_email(to_email: str, name: str, username: str) -> tuple[bool, str | None]:
+    safe_name = html.escape(name or "Şair")
+    safe_uname = html.escape(username or "uye")
+    subject = "Promtale'e Hoş Geldin! — Your Story. Your Voice."
+    text_body = (
+        f"Merhaba {name} (@{username}),\n\n"
+        "Promtale ailesine hoş geldin! Hesabın doğrulandı ve 5 ücretsiz kullanım hakkın tanımlandı.\n\n"
+        "Promtale ile neler yapabilirsin?\n"
+        "- Akıllı Teleprompter: Giriş, Gelişme, Dörtlük ve Sonuç yapısında hayat dersleri & anonim şiirler oluştur.\n"
+        "- Sinematik Kamera & Sanal Arka Planlar: Renkli / Siyah-Beyaz çekim yap, arka planı kaldır, bulanıklaştır veya yeşil ekran/ofis kullan.\n"
+        "- Fon Müziği & Ses Efektleri: Huzurlu fon müzikleri seç, kendi MP3/WAV dosyanı ekle, Stüdyo ve Şiir Yankısı efektleri uygula.\n"
+        "- Ayın Şairi Yarışması: Videonu havuza gönder, her ay birinci olarak yıllık 12.000 TL'ye kadar kazanma şansı yakala!\n\n"
+        "Hemen Stüdyoyu Aç: https://www.promtale.com/index.html"
+    )
+    html_body = f"""
+    <div style="margin:0;padding:24px;background:#090b0f;font-family:'Segoe UI',Arial,sans-serif;color:#f8fafc;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#12151c;border:1px solid rgba(251,191,36,0.28);border-radius:18px;overflow:hidden;">
+        <tr>
+          <td style="padding:26px 28px;text-align:center;background:linear-gradient(135deg,#1d222d,#0e1117);border-bottom:1px solid rgba(251,191,36,0.2);">
+            <img src="https://www.promtale.com/assets/promtale-logo.jpg" alt="Promtale" style="height:48px;border-radius:8px;" />
+            <h1 style="margin:14px 0 6px;font-size:22px;color:#fbbf24;">Promtale'e Hoş Geldin, {safe_name}!</h1>
+            <p style="margin:0;font-size:13px;color:#cbd5e1;">Kullanıcı Adın: <strong style="color:#ffffff;">@{safe_uname}</strong> · <span style="color:#6ee7b7;font-weight:700;">5 Ücretsiz Hak Tanımlandı</span></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 26px;">
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#e2e8f0;">
+              Kameran karşısında kendi sesinle hikâyeni ve duygunu yaşatmaya hazırsın. İşte Promtale Stüdyo ile yapabileceklerin:
+            </p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+              <tr>
+                <td width="50%" style="padding:6px;vertical-align:top;">
+                  <div style="padding:14px;background:#0b0e14;border:1px solid rgba(255,255,255,0.09);border-radius:12px;">
+                    <div style="font-size:18px;margin-bottom:6px;">📜</div>
+                    <div style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px;">Akıllı Teleprompter</div>
+                    <div style="font-size:12px;line-height:1.45;color:#94a3b8;">Giriş, gelişme, dörtlük ve sonuç bölümleriyle şiirler &amp; hayat dersleri üret veya kendi metnini oku.</div>
+                  </div>
+                </td>
+                <td width="50%" style="padding:6px;vertical-align:top;">
+                  <div style="padding:14px;background:#0b0e14;border:1px solid rgba(255,255,255,0.09);border-radius:12px;">
+                    <div style="font-size:18px;margin-bottom:6px;">🎬</div>
+                    <div style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px;">Sinematik Arka Planlar</div>
+                    <div style="font-size:12px;line-height:1.45;color:#94a3b8;">Renkli veya Siyah-Beyaz çekim yap; arka planı sil, bulanıklaştır, yeşil ekran, ofis ya da özel görsel seç.</div>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td width="50%" style="padding:6px;vertical-align:top;">
+                  <div style="padding:14px;background:#0b0e14;border:1px solid rgba(255,255,255,0.09);border-radius:12px;">
+                    <div style="font-size:18px;margin-bottom:6px;">🎧</div>
+                    <div style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px;">Fon Müziği &amp; Ses Efekti</div>
+                    <div style="font-size:12px;line-height:1.45;color:#94a3b8;">Huzurlu fon müzikleri seç veya kendi MP3/WAV dosyanı ekle; stüdyo ve şiir yankısı efektleriyle sesini güçlendir.</div>
+                  </div>
+                </td>
+                <td width="50%" style="padding:6px;vertical-align:top;">
+                  <div style="padding:14px;background:#0b0e14;border:1px solid rgba(255,255,255,0.09);border-radius:12px;">
+                    <div style="font-size:18px;margin-bottom:6px;">🏆</div>
+                    <div style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px;">Ayın Şairi &amp; 1.000 ₺ Ödül</div>
+                    <div style="font-size:12px;line-height:1.45;color:#94a3b8;">Videonu yarışma havuzuna gönder; her ay birinci olarak yıllık <strong>12.000 ₺'ye kadar</strong> kazanma şansı yakala!</div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+            <div style="margin-top:22px;text-align:center;">
+              <a href="https://www.promtale.com/index.html" style="display:inline-block;padding:13px 28px;background:#fbbf24;color:#0b0c10;text-decoration:none;font-weight:800;font-size:14px;border-radius:10px;">
+                ▶ Stüdyoyu Aç ve Kayda Başla
+              </a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 26px;text-align:center;background:#0b0e14;border-top:1px solid rgba(255,255,255,0.07);font-size:11px;color:#64748b;">
+            © 2026 Promtale — Your Story. Your Voice. · <a href="https://www.promtale.com" style="color:#fbbf24;text-decoration:none;">www.promtale.com</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+    """
+    return send_email(to_email, subject, html_body, text_body)
 
 
 class StudioHandler(SimpleHTTPRequestHandler):
@@ -410,6 +579,10 @@ class StudioHandler(SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/api/register":
             self._handle_register()
+        elif path == "/api/verify-email":
+            self._handle_verify_email()
+        elif path == "/api/resend-verification":
+            self._handle_resend_verification()
         elif path == "/api/login":
             self._handle_login()
         elif path == "/api/logout":
@@ -546,43 +719,170 @@ class StudioHandler(SimpleHTTPRequestHandler):
         settings = self._get_settings()
         default_credits = int(settings.get("free_credits_default", DEFAULT_FREE_CREDITS))
         pw_hash = hash_password(password)
-        try:
-            with sqlite3.connect(DB_PATH) as conn:
+        verify_code = f"{secrets.randbelow(900000) + 100000}"
+        verify_expires = (datetime.now(timezone.utc) + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
+
+        with sqlite3.connect(DB_PATH) as conn:
+            existing = conn.execute(
+                "SELECT id, email_verified, username FROM users WHERE LOWER(email) = ?",
+                (email,),
+            ).fetchone()
+            if existing and existing[1] == 1:
+                self._send_json(409, {"error": "Bu e-posta adresi ile zaten doğrulanmış bir hesap var."})
+                return
+            if existing and existing[1] == 0:
+                user_id = existing[0]
+                auto_username = existing[2] or f"uye_{user_id}"
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET name = ?, password_hash = ?, verify_code = ?, verify_code_expires = ?
+                    WHERE id = ?
+                    """,
+                    (name, pw_hash, verify_code, verify_expires, user_id),
+                )
+                conn.commit()
+            else:
                 cur = conn.execute(
-                    "INSERT INTO users (name, email, password_hash, plan, free_credits) VALUES (?, ?, ?, 'free', ?)",
-                    (name, email, pw_hash, default_credits),
+                    """
+                    INSERT INTO users (name, email, password_hash, plan, free_credits, email_verified, verify_code, verify_code_expires)
+                    VALUES (?, ?, ?, 'free', ?, 0, ?, ?)
+                    """,
+                    (name, email, pw_hash, default_credits, verify_code, verify_expires),
                 )
                 user_id = cur.lastrowid
                 base = re.sub(r"[^a-z0-9_]", "", name.lower().replace(" ", "_"))[:14] or "uye"
                 auto_username = f"{base}_{user_id}"
                 conn.execute("UPDATE users SET username = ? WHERE id = ?", (auto_username, user_id))
-                token = secrets.token_urlsafe(32)
-                conn.execute("INSERT INTO sessions (token, user_id) VALUES (?, ?)", (token, user_id))
                 conn.commit()
-        except sqlite3.IntegrityError:
-            self._send_json(409, {"error": "Bu e-posta adresi ile zaten bir hesap var."})
+
+        smtp_ok, smtp_err = send_verification_email(email, name, verify_code)
+        resp = {
+            "requires_verification": True,
+            "email": email,
+            "smtp_sent": smtp_ok,
+            "message": (
+                f"{email} adresine 6 haneli doğrulama kodu gönderildi."
+                if smtp_ok
+                else "Doğrulama kodu oluşturuldu (SMTP henüz tanımlı değil)."
+            ),
+        }
+        if not _smtp_is_configured():
+            resp["dev_code"] = verify_code
+        self._send_json(201, resp)
+
+    def _handle_verify_email(self):
+        data = self._read_json()
+        if not data:
+            self._send_json(400, {"error": "Geçersiz istek gövdesi."})
             return
+        email = (data.get("email") or "").strip().lower()
+        code = (data.get("code") or "").strip()
+        if not email or not code:
+            self._send_json(400, {"error": "Lütfen e-posta ve 6 haneli doğrulama kodunu girin."})
+            return
+
+        with sqlite3.connect(DB_PATH) as conn:
+            row = conn.execute(
+                """
+                SELECT id, name, email, plan, free_credits, plan_expires_at, is_admin,
+                       bio, avatar_data, username, phone, country, city,
+                       email_verified, verify_code, verify_code_expires
+                FROM users
+                WHERE LOWER(email) = ?
+                LIMIT 1
+                """,
+                (email,),
+            ).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Bu e-posta adresiyle kayıtlı kullanıcı bulunamadı."})
+                return
+            if row[13] == 1:
+                self._send_json(400, {"error": "Bu hesap zaten doğrulanmış. Giriş yapabilirsiniz."})
+                return
+            if (row[14] or "") != code:
+                self._send_json(400, {"error": "Doğrulama kodu hatalı."})
+                return
+            exp_str = row[15] or ""
+            if exp_str:
+                try:
+                    exp_dt = datetime.strptime(exp_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                    if datetime.now(timezone.utc) > exp_dt:
+                        self._send_json(400, {"error": "Doğrulama kodunun süresi dolmuş. Yeni kod isteyin."})
+                        return
+                except ValueError:
+                    pass
+
+            conn.execute(
+                "UPDATE users SET email_verified = 1, verify_code = '', verify_code_expires = '' WHERE id = ?",
+                (row[0],),
+            )
+            token = secrets.token_urlsafe(32)
+            conn.execute("INSERT INTO sessions (token, user_id) VALUES (?, ?)", (token, row[0]))
+            conn.commit()
+
+        threading.Thread(
+            target=send_welcome_email,
+            args=(row[2], row[1], row[9] or f"uye_{row[0]}"),
+            daemon=True,
+        ).start()
 
         cookie_header = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
         self._send_json(
-            201,
+            200,
             {
                 "user": {
-                    "id": user_id,
-                    "name": name,
-                    "username": auto_username,
-                    "email": email,
-                    "phone": "",
-                    "country": "",
-                    "city": "",
-                    "plan": "free",
-                    "free_credits": default_credits,
-                    "plan_expires_at": None,
-                    "is_admin": False,
+                    "id": row[0],
+                    "name": row[1],
+                    "email": row[2],
+                    "plan": row[3],
+                    "free_credits": row[4],
+                    "plan_expires_at": row[5],
+                    "is_admin": bool(row[6]),
+                    "bio": row[7] or "",
+                    "avatar_data": row[8] or "",
+                    "username": row[9] or f"uye_{row[0]}",
+                    "phone": row[10] or "",
+                    "country": row[11] or "",
+                    "city": row[12] or "",
                 }
             },
             extra_headers=[("Set-Cookie", cookie_header)],
         )
+
+    def _handle_resend_verification(self):
+        data = self._read_json()
+        if not data:
+            self._send_json(400, {"error": "Geçersiz istek gövdesi."})
+            return
+        email = (data.get("email") or "").strip().lower()
+        with sqlite3.connect(DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT id, name, email_verified FROM users WHERE LOWER(email) = ? LIMIT 1",
+                (email,),
+            ).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Kullanıcı bulunamadı."})
+                return
+            if row[2] == 1:
+                self._send_json(400, {"error": "Bu hesap zaten doğrulanmış."})
+                return
+            verify_code = f"{secrets.randbelow(900000) + 100000}"
+            verify_expires = (datetime.now(timezone.utc) + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
+            conn.execute(
+                "UPDATE users SET verify_code = ?, verify_code_expires = ? WHERE id = ?",
+                (verify_code, verify_expires, row[0]),
+            )
+            conn.commit()
+        smtp_ok, _ = send_verification_email(email, row[1], verify_code)
+        resp = {
+            "ok": True,
+            "smtp_sent": smtp_ok,
+            "message": f"{email} adresine yeni doğrulama kodu gönderildi." if smtp_ok else "Yeni doğrulama kodu oluşturuldu.",
+        }
+        if not _smtp_is_configured():
+            resp["dev_code"] = verify_code
+        self._send_json(200, resp)
 
     def _handle_login(self):
         data = self._read_json()
@@ -598,7 +898,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
             row = conn.execute(
                 """
                 SELECT id, name, email, password_hash, plan, free_credits, plan_expires_at,
-                       is_admin, bio, avatar_data, username, phone, country, city
+                       is_admin, bio, avatar_data, username, phone, country, city, email_verified
                 FROM users
                 WHERE LOWER(email) = ? OR (username != '' AND LOWER(username) = ?)
                 LIMIT 1
@@ -608,6 +908,17 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
             if not row or not verify_password(password, row[3]):
                 self._send_json(401, {"error": "E-posta/kullanıcı adı veya şifre hatalı."})
+                return
+
+            if row[14] == 0:
+                self._send_json(
+                    403,
+                    {
+                        "error": "Lütfen önce e-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.",
+                        "requires_verification": True,
+                        "email": row[2],
+                    },
+                )
                 return
 
             token = secrets.token_urlsafe(32)
