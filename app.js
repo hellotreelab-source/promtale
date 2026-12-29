@@ -68,6 +68,7 @@
     html: document.documentElement,
     tabBtns: document.querySelectorAll(".tab-btn"),
     togglePanelBtn: document.getElementById("togglePanelBtn"),
+    topProfileAvatar: document.getElementById("topProfileAvatar"),
     closeSheetBtn: document.getElementById("closeSheetBtn"),
     studioToolsModal: document.getElementById("studioToolsModal"),
     toolsModalTitle: document.getElementById("toolsModalTitle"),
@@ -793,8 +794,10 @@
     state.pendingAvatarData = avatar;
     if (avatar) {
       el.profileAvatarPreview.innerHTML = `<img src="${avatar}" alt="Profil Resmi" />`;
+      if (el.topProfileAvatar) el.topProfileAvatar.innerHTML = `<img src="${avatar}" alt="Profil" />`;
     } else {
       el.profileAvatarPreview.textContent = "👤";
+      if (el.topProfileAvatar) el.topProfileAvatar.textContent = "👤";
     }
   }
 
@@ -1518,6 +1521,7 @@
           cctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
           state.pendingAvatarData = canvas.toDataURL("image/jpeg", 0.82);
           el.profileAvatarPreview.innerHTML = `<img src="${state.pendingAvatarData}" alt="Profil Resmi" />`;
+          if (el.topProfileAvatar) el.topProfileAvatar.innerHTML = `<img src="${state.pendingAvatarData}" alt="Profil" />`;
         };
         img.src = reader.result;
       };
