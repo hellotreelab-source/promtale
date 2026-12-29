@@ -112,8 +112,8 @@
         </div>
 
         <a id="adminLinkBtn" href="admin.html" class="ghost-btn small-btn hidden" title="Admin Paneli">Admin</a>
-        <button id="togglePanelBtn" class="ghost-btn" type="button" title="Menü / Ayarları Aç/Kapat">
-          ⚙ Menü
+        <button id="togglePanelBtn" class="ghost-btn" type="button" title="Profil Bilgilerini Aç/Kapat">
+          👤 Profil
         </button>
       </div>
     </header>
@@ -181,50 +181,56 @@
           </button>
         </div>
 
-        <!-- Alt Kontrol Çubuğu -->
+        <!-- Alt Kontrol Çubuğu (2 Satır: Üst İşlemler / Alt Hız & Boyut) -->
         <div class="transport-bar">
-          <div class="transport-group transport-primary">
-            <button id="cameraToggleBtn" class="ghost-btn" type="button" title="Kamerayı Aç / Kapat">📷 Kamera</button>
-            <button id="playPauseBtn" class="primary-btn" type="button" title="Geri sayım ile başlat / Duraklat / Devam et (Space)">
-              ▶ Başlat
-            </button>
-            <button id="finishRecordBtn" class="record-btn hidden" type="button" title="Kaydı Bitir">
-              ■ Bitir
-            </button>
-            <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
-              ↺ Sıfırla
-            </button>
+          <div class="transport-row-top">
+            <div class="transport-group transport-primary">
+              <button id="cameraToggleBtn" class="ghost-btn" type="button" title="Kamerayı Aç / Kapat">📷 Kamera</button>
+              <button id="playPauseBtn" class="primary-btn" type="button" title="Geri sayım ile başlat / Duraklat / Devam et (Space)">
+                ▶ Başlat
+              </button>
+              <button id="finishRecordBtn" class="record-btn hidden" type="button" title="Kaydı Bitir">
+                ■ Bitir
+              </button>
+              <button id="resetBtn" class="ghost-btn" type="button" title="Başa Sar (R)">
+                ↺ Sıfırla
+              </button>
+            </div>
+
+            <div class="transport-group transport-right">
+              <button id="openFilesModalBtn" class="ghost-btn" type="button" title="Kaydedilen Videolarım">📁 Dosyalar</button>
+              <button id="openToolsModalBtn" class="ghost-btn" type="button" title="İçerik, Fon, Ses ve Arka Plan Ayarları">🎛 Araçlar</button>
+              <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
+                <span class="audio-btn-text">🎵 Fon</span>
+                <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+                <span class="audio-btn-state">Kapalı</span>
+              </button>
+              <button id="fullscreenBtn" class="ghost-btn icon-square-btn" type="button" title="Tam Ekran (F)">
+                ⛶
+              </button>
+            </div>
           </div>
 
-          <div class="transport-group sliders-inline">
-            <label class="mini-control" title="Kaydırma Hızı">
-              <span>Hız <strong id="speedValue">3.0</strong></span>
-              <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
-            </label>
-            <span class="transport-sep" aria-hidden="true"></span>
-            <label class="mini-control" title="Yazı Boyutu">
-              <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
-              <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
-            </label>
-          </div>
-
-          <div class="transport-group transport-right">
-            <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
-              <span class="audio-btn-text">🎵 Fon</span>
-              <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
-              <span class="audio-btn-state">Kapalı</span>
-            </button>
-            <button id="fullscreenBtn" class="ghost-btn icon-square-btn" type="button" title="Tam Ekran (F)">
-              ⛶
-            </button>
+          <div class="transport-row-bottom">
+            <div class="transport-group sliders-inline">
+              <label class="mini-control" title="Kaydırma Hızı">
+                <span>Hız <strong id="speedValue">3.0</strong></span>
+                <input id="speedRange" type="range" min="0.5" max="10" step="0.5" value="3" />
+              </label>
+              <span class="transport-sep" aria-hidden="true"></span>
+              <label class="mini-control" title="Yazı Boyutu">
+                <span>Boyut <strong id="fontSizeValue">38</strong>px</span>
+                <input id="fontSizeRange" type="range" min="24" max="64" step="2" value="38" />
+              </label>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Sağ Kontrol Paneli (Mobilde Profil & Ayarlar Çekmecesi) -->
+      <!-- Sağ Panel: Yalnızca Profil Bilgileri -->
       <aside class="side-panel" id="sidePanel">
         <div class="mobile-sheet-head">
-          <span>Profil, Dosyalar &amp; Ayarlar</span>
+          <span>Profilim</span>
           <button id="closeSheetBtn" class="ghost-btn small-btn" type="button">✕ Kapat</button>
         </div>
 
@@ -301,7 +307,18 @@
             <input id="profileTermsToggle" type="checkbox" checked />
           </label>
         </section>
+      </aside>
+    </main>
+  </div>
 
+  <!-- Stüdyo Araçları & Dosyalar Modalı -->
+  <div id="studioToolsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="toolsModalTitle">
+    <div class="modal-card tools-modal-card">
+      <div class="modal-head">
+        <h3 id="toolsModalTitle">Stüdyo Araçları &amp; Dosyalar</h3>
+        <button id="closeToolsModalBtn" class="ghost-btn small-btn" type="button">✕</button>
+      </div>
+      <div class="tools-modal-body">
         <!-- Dosyalarım (Kaydedilen Videolar) -->
         <section class="panel-card" id="filesCard">
           <button id="filesToggleBtn" class="files-toggle-head" type="button" aria-expanded="false">
@@ -523,8 +540,8 @@
           <h4>Kısayollar</h4>
           <p><code>Space</code> Oynat/Duraklat · <code>R</code> Başa Sar · <code>↑</code>/<code>↓</code> Hız · <code>F</code> Tam Ekran</p>
         </section>
-      </aside>
-    </main>
+      </div>
+    </div>
   </div>
 
   <!-- Mobilde En Altta 5'li Ana Menü (Aynı Çizimde İkonlar) -->

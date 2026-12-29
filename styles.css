@@ -726,14 +726,40 @@ body {
   position: relative;
   z-index: 6;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 10px 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 14px;
   background: linear-gradient(180deg, rgba(16, 19, 25, 0.94), rgba(10, 13, 18, 0.98));
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(16px);
+}
+
+.transport-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transport-row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tools-modal-card {
+  width: min(560px, 95vw);
+}
+
+.tools-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .transport-group {
@@ -2054,8 +2080,16 @@ body {
     z-index: 27;
     height: 44px;
     padding: 5px 12px;
-    gap: 8px;
-    justify-content: space-between;
+    gap: 0;
+    justify-content: center;
+  }
+
+  .transport-row-top {
+    display: none;
+  }
+
+  .transport-row-bottom {
+    width: 100%;
   }
 
   .transport-bar #playPauseBtn,

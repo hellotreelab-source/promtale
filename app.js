@@ -69,6 +69,10 @@
     tabBtns: document.querySelectorAll(".tab-btn"),
     togglePanelBtn: document.getElementById("togglePanelBtn"),
     closeSheetBtn: document.getElementById("closeSheetBtn"),
+    studioToolsModal: document.getElementById("studioToolsModal"),
+    openToolsModalBtn: document.getElementById("openToolsModalBtn"),
+    openFilesModalBtn: document.getElementById("openFilesModalBtn"),
+    closeToolsModalBtn: document.getElementById("closeToolsModalBtn"),
     sidePanel: document.getElementById("sidePanel"),
     stageWrap: document.getElementById("stageWrap"),
     cameraVideo: document.getElementById("cameraVideo"),
@@ -1638,6 +1642,29 @@
     el.openContestsBtn?.addEventListener("click", () => openContestModal());
     el.mobContestBtn?.addEventListener("click", () => openContestModal());
     el.closeContestModalBtn?.addEventListener("click", () => el.contestModal.classList.add("hidden"));
+
+    el.openToolsModalBtn?.addEventListener("click", () => {
+      el.studioToolsModal?.classList.remove("hidden");
+    });
+
+    el.openFilesModalBtn?.addEventListener("click", () => {
+      el.studioToolsModal?.classList.remove("hidden");
+      if (el.filesBody && el.filesBody.classList.contains("collapsed")) {
+        el.filesBody.classList.remove("collapsed");
+        el.filesToggleBtn?.setAttribute("aria-expanded", "true");
+        if (el.filesChevron) el.filesChevron.textContent = "▾";
+      }
+    });
+
+    el.closeToolsModalBtn?.addEventListener("click", () => {
+      el.studioToolsModal?.classList.add("hidden");
+    });
+
+    el.studioToolsModal?.addEventListener("click", (e) => {
+      if (e.target === el.studioToolsModal) {
+        el.studioToolsModal.classList.add("hidden");
+      }
+    });
     el.contestFilterSelect?.addEventListener("change", () => renderContestEntries());
     el.submitPreviewToContestBtn?.addEventListener("click", () => {
       if (!state.recordedBlob) return;
@@ -1921,7 +1948,7 @@
   }
 
   function initCollapsiblePanels() {
-    const cards = document.querySelectorAll("#sidePanel .panel-card");
+    const cards = document.querySelectorAll("#studioToolsModal .panel-card");
     cards.forEach((card) => {
       if (card.id === "filesCard") return;
       let head = card.querySelector(":scope > .panel-head");
