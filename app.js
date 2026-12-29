@@ -772,14 +772,14 @@
     el.authScreen.classList.add("hidden");
     el.appShell.classList.remove("hidden");
     if (state.user) {
-      el.userNameBadge.textContent = state.user.name;
-      el.authActionBtn.textContent = "Çıkış";
-      el.panelAuthActionBtn.textContent = "Çıkış";
+      if (el.userNameBadge) el.userNameBadge.textContent = state.user.name;
+      if (el.authActionBtn) el.authActionBtn.textContent = "Çıkış";
+      if (el.panelAuthActionBtn) el.panelAuthActionBtn.textContent = "Çıkış";
       el.adminLinkBtn.classList.toggle("hidden", !state.user.is_admin);
     } else {
-      el.userNameBadge.textContent = "Misafir";
-      el.authActionBtn.textContent = "Giriş";
-      el.panelAuthActionBtn.textContent = "Giriş";
+      if (el.userNameBadge) el.userNameBadge.textContent = "Misafir";
+      if (el.authActionBtn) el.authActionBtn.textContent = "Giriş";
+      if (el.panelAuthActionBtn) el.panelAuthActionBtn.textContent = "Giriş";
       el.adminLinkBtn.classList.add("hidden");
     }
     syncProfileUI();
@@ -1154,14 +1154,15 @@
 
     el.guestContinueBtn.addEventListener("click", () => enterStudio(null));
 
-    el.authActionBtn.addEventListener("click", async () => {
+    const handleAuthAction = async () => {
       if (state.user) {
         await apiPost("/api/logout", {}).catch(() => {});
         state.user = null;
       }
       setAuthTab("login");
       showAuthScreen();
-    });
+    };
+    el.authActionBtn?.addEventListener("click", handleAuthAction);
 
     // Paket & Yıllık Plan Modalı
     el.planBadgeBtn.addEventListener("click", (e) => {
@@ -1561,7 +1562,14 @@
 
     // Üst Paket butonu & Profil / Dosyalarım olayları
     el.mobTopPlanBtn?.addEventListener("click", () => openPlanModal());
-    el.panelAuthActionBtn?.addEventListener("click", () => el.authActionBtn.click());
+    el.panelAuthActionBtn?.addEventListener("click", async () => {
+      if (state.user) {
+        await apiPost("/api/logout", {}).catch(() => {});
+        state.user = null;
+      }
+      setAuthTab("login");
+      showAuthScreen();
+    });
 
     el.changeAvatarBtn?.addEventListener("click", () => el.profileAvatarInput.click());
     el.profileAvatarInput?.addEventListener("change", () => {
@@ -1646,7 +1654,7 @@
           });
           state.user = data.user;
           syncProfileUI();
-          el.userNameBadge.textContent = state.user.name;
+          if (el.userNameBadge) el.userNameBadge.textContent = state.user.name;
           el.profileSaveMsg.textContent = "Profiliniz ve kullanıcı adınız sistem onayıyla kaydedildi.";
           el.profileSaveMsg.classList.remove("hidden");
         } catch (err) {
@@ -1658,7 +1666,7 @@
           "promtale_guest_profile_v1",
           JSON.stringify({ name, username, email, phone, country, city, bio, avatar_data })
         );
-        el.userNameBadge.textContent = name;
+        if (el.userNameBadge) el.userNameBadge.textContent = name;
         el.profileSaveMsg.textContent = "Misafir profiliniz kaydedildi.";
         el.profileSaveMsg.classList.remove("hidden");
       }
