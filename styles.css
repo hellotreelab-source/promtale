@@ -521,6 +521,12 @@ body {
   backdrop-filter: blur(10px);
 }
 
+.hud-font-btn {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
 .badge {
   background: rgba(16, 22, 34, 0.75);
   border: 1px solid var(--border-strong);
