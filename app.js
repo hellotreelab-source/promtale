@@ -72,7 +72,7 @@
     closeSheetBtn: document.getElementById("closeSheetBtn"),
     studioToolsModal: document.getElementById("studioToolsModal"),
     toolsModalTitle: document.getElementById("toolsModalTitle"),
-    openFilesModalBtn: document.getElementById("openFilesModalBtn"),
+    openFilesModalBtn: document.getElementById("topFilesBtn"),
     openContentToolBtn: document.getElementById("openContentToolBtn"),
     openAudioToolBtn: document.getElementById("openAudioToolBtn"),
     openBgToolBtn: document.getElementById("openBgToolBtn"),
@@ -1106,7 +1106,10 @@
     });
 
     // Paket & Yıllık Plan Modalı
-    el.planBadgeBtn.addEventListener("click", () => openPlanModal());
+    el.planBadgeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPlanModal();
+    });
     el.closePlanModalBtn.addEventListener("click", () => el.planModal.classList.add("hidden"));
     el.activateAnnualBtn.addEventListener("click", async () => {
       if (!state.user) {
