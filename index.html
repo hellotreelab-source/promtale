@@ -229,11 +229,20 @@
             </div>
 
             <div class="transport-group transport-right">
-              <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
-                <span class="audio-btn-text">🎵 Fon</span>
-                <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
-                <span class="audio-btn-state">Kapalı</span>
-              </button>
+              <div class="fon-control-pill">
+                <button id="bgAudioQuickBtn" class="ghost-btn audio-switch-btn" type="button" aria-pressed="false" title="Arka Plan Fon Sesini Aç / Kapat">
+                  <span class="audio-btn-text">🎵 Fon</span>
+                  <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+                  <span class="audio-btn-state">Kapalı</span>
+                </button>
+                <span class="transport-sep" aria-hidden="true"></span>
+                <label class="fon-quick-vol" title="Fon Ses Seviyesi">
+                  <span class="fon-vol-ico" aria-hidden="true">🔊</span>
+                  <input id="bgAudioQuickVolRange" type="range" min="0" max="100" step="5" value="25" />
+                  <strong id="bgAudioQuickVolVal">25%</strong>
+                </label>
+                <button id="openAudioToolBtn" class="ghost-btn fon-select-btn" type="button" title="Fon Müziği Seç / Ekle">▾</button>
+              </div>
               <button id="fullscreenBtn" class="ghost-btn icon-square-btn" type="button" title="Tam Ekran (F)">
                 ⛶
               </button>
@@ -243,7 +252,6 @@
           <div class="transport-row-bottom">
             <div class="transport-group transport-tool-btns">
               <button id="openContentToolBtn" class="ghost-btn small-btn" type="button" title="Ders, Şiir ve Kendi Metnin">✍ İçerik</button>
-              <button id="openAudioToolBtn" class="ghost-btn small-btn" type="button" title="Arka Plan Fon Müziği">🎵 Fon Müziği</button>
               <button id="openVoiceToolBtn" class="ghost-btn small-btn" type="button" title="Ses Değiştirici Efektleri">🎙 Ses Değiştirici</button>
               <button id="openBgToolBtn" class="ghost-btn small-btn" type="button" title="Arka Plan Temaları ve Kamera Ayarları">🖼 Arka Plan</button>
               <button id="openFontToolBtn" class="ghost-btn small-btn" type="button" title="Yazı Tipi ve Font Seçenekleri">🔤 Font</button>

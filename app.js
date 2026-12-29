@@ -173,6 +173,8 @@
     customAudioFileName: document.getElementById("customAudioFileName"),
     bgAudioVolRange: document.getElementById("bgAudioVolRange"),
     bgAudioVolValue: document.getElementById("bgAudioVolValue"),
+    bgAudioQuickVolRange: document.getElementById("bgAudioQuickVolRange"),
+    bgAudioQuickVolVal: document.getElementById("bgAudioQuickVolVal"),
     voiceEffectSelect: document.getElementById("voiceEffectSelect"),
     voiceMonitorBtn: document.getElementById("voiceMonitorBtn"),
     fullscreenBtn: document.getElementById("fullscreenBtn"),
@@ -1355,10 +1357,21 @@
       syncBgAudioUI(true);
     });
 
+    const syncBgAudioVolume = (pct) => {
+      const clamped = Math.max(0, Math.min(100, parseInt(pct, 10) || 0));
+      if (el.bgAudioVolRange) el.bgAudioVolRange.value = String(clamped);
+      if (el.bgAudioVolValue) el.bgAudioVolValue.textContent = String(clamped);
+      if (el.bgAudioQuickVolRange) el.bgAudioQuickVolRange.value = String(clamped);
+      if (el.bgAudioQuickVolVal) el.bgAudioQuickVolVal.textContent = `${clamped}%`;
+      window.AmbientAudio.setVolume(clamped / 100);
+    };
+
     el.bgAudioVolRange.addEventListener("input", () => {
-      const pct = parseInt(el.bgAudioVolRange.value, 10);
-      el.bgAudioVolValue.textContent = String(pct);
-      window.AmbientAudio.setVolume(pct / 100);
+      syncBgAudioVolume(el.bgAudioVolRange.value);
+    });
+
+    el.bgAudioQuickVolRange?.addEventListener("input", () => {
+      syncBgAudioVolume(el.bgAudioQuickVolRange.value);
     });
 
     // Ses Değiştirici (Mikrofon Efekti — Stüdyo/Yankı/Ton efektleri Pro'ya özel)
