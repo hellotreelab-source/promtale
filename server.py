@@ -5,6 +5,7 @@ from email.mime.text import MIMEText
 from http import cookies
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import base64
 import hashlib
 import hmac
 import html
@@ -391,6 +392,36 @@ def send_welcome_email(to_email: str, name: str, username: str) -> tuple[bool, s
     return send_email(to_email, subject, html_body, text_body)
 
 
+def _iyzico_configured() -> bool:
+    return bool(os.environ.get("IYZICO_API_KEY") and os.environ.get("IYZICO_SECRET_KEY"))
+
+
+def _iyzico_post(uri_path: str, payload: dict) -> dict:
+    api_key = os.environ.get("IYZICO_API_KEY", "").strip()
+    secret_key = os.environ.get("IYZICO_SECRET_KEY", "").strip()
+    base_url = os.environ.get("IYZICO_BASE_URL", "https://api.iyzipay.com").rstrip("/")
+    random_key = secrets.token_hex(8)
+    body_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    sig_input = f"{random_key}{uri_path}{body_str}".encode("utf-8")
+    signature = hmac.new(secret_key.encode("utf-8"), sig_input, hashlib.sha256).hexdigest()
+    auth_raw = f"apiKey:{api_key}&randomKey:{random_key}&signature:{signature}"
+    auth_b64 = base64.b64encode(auth_raw.encode("utf-8")).decode("ascii")
+
+    req = urllib.request.Request(
+        f"{base_url}{uri_path}",
+        data=body_str.encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"IYZWSv2 {auth_b64}",
+            "x-iyzi-rnd": random_key,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 class StudioHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -485,7 +516,9 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self._send_json(200, {"user": user})
             return
         if path == "/api/plans-config":
-            self._send_json(200, {"settings": self._get_settings()})
+            cfg = self._get_settings()
+            cfg["iyzico_enabled"] = _iyzico_configured()
+            self._send_json(200, {"settings": cfg})
             return
         if path == "/api/username-check":
             self._handle_username_check()
@@ -591,6 +624,10 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self._handle_consume_credit()
         elif path == "/api/upgrade":
             self._handle_upgrade()
+        elif path == "/api/payments/iyzico/checkout":
+            self._handle_iyzico_checkout()
+        elif path == "/api/payments/iyzico/callback":
+            self._handle_iyzico_callback()
         elif path == "/api/billing/google-play/verify":
             self._handle_google_play_verify()
         elif path == "/api/profile/update":
@@ -982,6 +1019,165 @@ class StudioHandler(SimpleHTTPRequestHandler):
             conn.commit()
         updated = self._get_current_user()
         self._send_json(200, {"user": updated})
+
+    def _handle_iyzico_checkout(self):
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "Ödeme yapmak için önce giriş yapın."})
+            return
+        if not _iyzico_configured():
+            self._send_json(
+                503,
+                {"error": "iyzico API anahtarları henüz sunucuda tanımlanmadı (IYZICO_API_KEY / IYZICO_SECRET_KEY)."},
+            )
+            return
+
+        settings = self._get_settings()
+        price_tl = str(settings.get("annual_price_tl", "749")).strip() or "749"
+        public_url = os.environ.get("PROMTALE_PUBLIC_URL", "").rstrip("/")
+        if not public_url:
+            host = self.headers.get("Host", "www.promtale.com")
+            proto = self.headers.get("X-Forwarded-Proto", "https" if "promtale.com" in host else "http")
+            public_url = f"{proto}://{host}"
+
+        full_name = (user.get("name") or "Promtale Üyesi").strip()
+        parts = full_name.split(None, 1)
+        first_name = parts[0] if parts else "Promtale"
+        last_name = parts[1] if len(parts) > 1 else "Üyesi"
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "127.0.0.1").split(",")[0].strip()
+        conv_id = f"pt_{user['id']}_{secrets.token_hex(6)}"
+
+        payload = {
+            "locale": "tr",
+            "conversationId": conv_id,
+            "price": price_tl,
+            "paidPrice": price_tl,
+            "currency": "TRY",
+            "basketId": f"promtale_annual_{user['id']}_{secrets.token_hex(4)}",
+            "paymentGroup": "SUBSCRIPTION",
+            "callbackUrl": f"{public_url}/api/payments/iyzico/callback?uid={user['id']}",
+            "enabledInstallments": [1, 2, 3, 6],
+            "buyer": {
+                "id": f"PT{user['id']}",
+                "name": first_name,
+                "surname": last_name,
+                "gsmNumber": (user.get("phone") or "+905000000000")[:20],
+                "email": user["email"],
+                "identityNumber": "11111111111",
+                "registrationAddress": f"{user.get('city') or 'İstanbul'}, {user.get('country') or 'Türkiye'}",
+                "ip": client_ip,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+            },
+            "shippingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "billingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "basketItems": [
+                {
+                    "id": "PROMTALE_ANNUAL_PRO",
+                    "name": "Promtale Yıllık Pro Paket (1 Yıl)",
+                    "category1": "Dijital Üyelik",
+                    "itemType": "VIRTUAL",
+                    "price": price_tl,
+                }
+            ],
+        }
+        try:
+            res = _iyzico_post("/payment/iyzipos/checkoutform/initialize/auth/ecom", payload)
+        except Exception as exc:
+            self._send_json(502, {"error": f"iyzico bağlantısı kurulamadı: {exc}"})
+            return
+
+        if res.get("status") != "success":
+            self._send_json(400, {"error": res.get("errorMessage") or "iyzico ödeme formu başlatılamadı."})
+            return
+
+        self._send_json(
+            200,
+            {
+                "paymentPageUrl": res.get("paymentPageUrl", ""),
+                "checkoutFormContent": res.get("checkoutFormContent", ""),
+                "token": res.get("token", ""),
+            },
+        )
+
+    def _send_html_redirect(self, target_url: str):
+        body = (
+            f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target_url)}">'
+            f'</head><body><script>window.location.replace({json.dumps(target_url)});</script></body></html>'
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _handle_iyzico_callback(self):
+        from urllib.parse import parse_qs, urlparse, quote
+
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else ""
+        form = parse_qs(raw)
+        qs = parse_qs(urlparse(self.path).query)
+        token = (form.get("token", [""])[0] or qs.get("token", [""])[0] or "").strip()
+        uid_str = (qs.get("uid", [""])[0] or "").strip()
+
+        if not token or not _iyzico_configured():
+            self._send_html_redirect("/index.html?payment=failed&reason=missing_token")
+            return
+
+        try:
+            detail = _iyzico_post(
+                "/payment/iyzipos/checkoutform/auth/ecom/detail",
+                {"locale": "tr", "token": token},
+            )
+        except Exception:
+            self._send_html_redirect("/index.html?payment=failed&reason=verify_error")
+            return
+
+        if detail.get("status") != "success" or detail.get("paymentStatus") != "SUCCESS":
+            msg = quote((detail.get("errorMessage") or "Ödeme tamamlanamadı.")[:120])
+            self._send_html_redirect(f"/index.html?payment=failed&reason={msg}")
+            return
+
+        user_id = None
+        if uid_str.isdigit():
+            user_id = int(uid_str)
+        else:
+            basket_id = detail.get("basketId") or ""
+            m = re.match(r"promtale_annual_(\d+)_", basket_id)
+            if m:
+                user_id = int(m.group(1))
+
+        if not user_id:
+            self._send_html_redirect("/index.html?payment=failed&reason=user_not_found")
+            return
+
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%d")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                "UPDATE users SET plan = 'annual', plan_expires_at = ? WHERE id = ?",
+                (expires_at, user_id),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO subscriptions (user_id, product_id, purchase_token, provider, status, expires_at)
+                VALUES (?, 'promtale_annual_749', ?, 'iyzico', 'ACTIVE', ?)
+                """,
+                (user_id, token, expires_at),
+            )
+            conn.commit()
+        self._send_html_redirect("/index.html?payment=success")
 
     def _handle_username_check(self):
         from urllib.parse import parse_qs, urlparse
@@ -1556,6 +1752,165 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
         updated = self._get_current_user()
         self._send_json(200, {"user": updated})
+
+    def _handle_iyzico_checkout(self):
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "Ödeme yapmak için önce giriş yapın."})
+            return
+        if not _iyzico_configured():
+            self._send_json(
+                503,
+                {"error": "iyzico API anahtarları henüz sunucuda tanımlanmadı (IYZICO_API_KEY / IYZICO_SECRET_KEY)."},
+            )
+            return
+
+        settings = self._get_settings()
+        price_tl = str(settings.get("annual_price_tl", "749")).strip() or "749"
+        public_url = os.environ.get("PROMTALE_PUBLIC_URL", "").rstrip("/")
+        if not public_url:
+            host = self.headers.get("Host", "www.promtale.com")
+            proto = self.headers.get("X-Forwarded-Proto", "https" if "promtale.com" in host else "http")
+            public_url = f"{proto}://{host}"
+
+        full_name = (user.get("name") or "Promtale Üyesi").strip()
+        parts = full_name.split(None, 1)
+        first_name = parts[0] if parts else "Promtale"
+        last_name = parts[1] if len(parts) > 1 else "Üyesi"
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "127.0.0.1").split(",")[0].strip()
+        conv_id = f"pt_{user['id']}_{secrets.token_hex(6)}"
+
+        payload = {
+            "locale": "tr",
+            "conversationId": conv_id,
+            "price": price_tl,
+            "paidPrice": price_tl,
+            "currency": "TRY",
+            "basketId": f"promtale_annual_{user['id']}_{secrets.token_hex(4)}",
+            "paymentGroup": "SUBSCRIPTION",
+            "callbackUrl": f"{public_url}/api/payments/iyzico/callback?uid={user['id']}",
+            "enabledInstallments": [1, 2, 3, 6],
+            "buyer": {
+                "id": f"PT{user['id']}",
+                "name": first_name,
+                "surname": last_name,
+                "gsmNumber": (user.get("phone") or "+905000000000")[:20],
+                "email": user["email"],
+                "identityNumber": "11111111111",
+                "registrationAddress": f"{user.get('city') or 'İstanbul'}, {user.get('country') or 'Türkiye'}",
+                "ip": client_ip,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+            },
+            "shippingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "billingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "basketItems": [
+                {
+                    "id": "PROMTALE_ANNUAL_PRO",
+                    "name": "Promtale Yıllık Pro Paket (1 Yıl)",
+                    "category1": "Dijital Üyelik",
+                    "itemType": "VIRTUAL",
+                    "price": price_tl,
+                }
+            ],
+        }
+        try:
+            res = _iyzico_post("/payment/iyzipos/checkoutform/initialize/auth/ecom", payload)
+        except Exception as exc:
+            self._send_json(502, {"error": f"iyzico bağlantısı kurulamadı: {exc}"})
+            return
+
+        if res.get("status") != "success":
+            self._send_json(400, {"error": res.get("errorMessage") or "iyzico ödeme formu başlatılamadı."})
+            return
+
+        self._send_json(
+            200,
+            {
+                "paymentPageUrl": res.get("paymentPageUrl", ""),
+                "checkoutFormContent": res.get("checkoutFormContent", ""),
+                "token": res.get("token", ""),
+            },
+        )
+
+    def _send_html_redirect(self, target_url: str):
+        body = (
+            f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target_url)}">'
+            f'</head><body><script>window.location.replace({json.dumps(target_url)});</script></body></html>'
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _handle_iyzico_callback(self):
+        from urllib.parse import parse_qs, urlparse, quote
+
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else ""
+        form = parse_qs(raw)
+        qs = parse_qs(urlparse(self.path).query)
+        token = (form.get("token", [""])[0] or qs.get("token", [""])[0] or "").strip()
+        uid_str = (qs.get("uid", [""])[0] or "").strip()
+
+        if not token or not _iyzico_configured():
+            self._send_html_redirect("/index.html?payment=failed&reason=missing_token")
+            return
+
+        try:
+            detail = _iyzico_post(
+                "/payment/iyzipos/checkoutform/auth/ecom/detail",
+                {"locale": "tr", "token": token},
+            )
+        except Exception:
+            self._send_html_redirect("/index.html?payment=failed&reason=verify_error")
+            return
+
+        if detail.get("status") != "success" or detail.get("paymentStatus") != "SUCCESS":
+            msg = quote((detail.get("errorMessage") or "Ödeme tamamlanamadı.")[:120])
+            self._send_html_redirect(f"/index.html?payment=failed&reason={msg}")
+            return
+
+        user_id = None
+        if uid_str.isdigit():
+            user_id = int(uid_str)
+        else:
+            basket_id = detail.get("basketId") or ""
+            m = re.match(r"promtale_annual_(\d+)_", basket_id)
+            if m:
+                user_id = int(m.group(1))
+
+        if not user_id:
+            self._send_html_redirect("/index.html?payment=failed&reason=user_not_found")
+            return
+
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%d")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                "UPDATE users SET plan = 'annual', plan_expires_at = ? WHERE id = ?",
+                (expires_at, user_id),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO subscriptions (user_id, product_id, purchase_token, provider, status, expires_at)
+                VALUES (?, 'promtale_annual_749', ?, 'iyzico', 'ACTIVE', ?)
+                """,
+                (user_id, token, expires_at),
+            )
+            conn.commit()
+        self._send_html_redirect("/index.html?payment=success")
 
     def _handle_username_check(self):
         from urllib.parse import parse_qs, urlparse
@@ -2063,6 +2418,165 @@ class StudioHandler(SimpleHTTPRequestHandler):
         updated = self._get_current_user()
         self._send_json(200, {"user": updated})
 
+    def _handle_iyzico_checkout(self):
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "Ödeme yapmak için önce giriş yapın."})
+            return
+        if not _iyzico_configured():
+            self._send_json(
+                503,
+                {"error": "iyzico API anahtarları henüz sunucuda tanımlanmadı (IYZICO_API_KEY / IYZICO_SECRET_KEY)."},
+            )
+            return
+
+        settings = self._get_settings()
+        price_tl = str(settings.get("annual_price_tl", "749")).strip() or "749"
+        public_url = os.environ.get("PROMTALE_PUBLIC_URL", "").rstrip("/")
+        if not public_url:
+            host = self.headers.get("Host", "www.promtale.com")
+            proto = self.headers.get("X-Forwarded-Proto", "https" if "promtale.com" in host else "http")
+            public_url = f"{proto}://{host}"
+
+        full_name = (user.get("name") or "Promtale Üyesi").strip()
+        parts = full_name.split(None, 1)
+        first_name = parts[0] if parts else "Promtale"
+        last_name = parts[1] if len(parts) > 1 else "Üyesi"
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "127.0.0.1").split(",")[0].strip()
+        conv_id = f"pt_{user['id']}_{secrets.token_hex(6)}"
+
+        payload = {
+            "locale": "tr",
+            "conversationId": conv_id,
+            "price": price_tl,
+            "paidPrice": price_tl,
+            "currency": "TRY",
+            "basketId": f"promtale_annual_{user['id']}_{secrets.token_hex(4)}",
+            "paymentGroup": "SUBSCRIPTION",
+            "callbackUrl": f"{public_url}/api/payments/iyzico/callback?uid={user['id']}",
+            "enabledInstallments": [1, 2, 3, 6],
+            "buyer": {
+                "id": f"PT{user['id']}",
+                "name": first_name,
+                "surname": last_name,
+                "gsmNumber": (user.get("phone") or "+905000000000")[:20],
+                "email": user["email"],
+                "identityNumber": "11111111111",
+                "registrationAddress": f"{user.get('city') or 'İstanbul'}, {user.get('country') or 'Türkiye'}",
+                "ip": client_ip,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+            },
+            "shippingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "billingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "basketItems": [
+                {
+                    "id": "PROMTALE_ANNUAL_PRO",
+                    "name": "Promtale Yıllık Pro Paket (1 Yıl)",
+                    "category1": "Dijital Üyelik",
+                    "itemType": "VIRTUAL",
+                    "price": price_tl,
+                }
+            ],
+        }
+        try:
+            res = _iyzico_post("/payment/iyzipos/checkoutform/initialize/auth/ecom", payload)
+        except Exception as exc:
+            self._send_json(502, {"error": f"iyzico bağlantısı kurulamadı: {exc}"})
+            return
+
+        if res.get("status") != "success":
+            self._send_json(400, {"error": res.get("errorMessage") or "iyzico ödeme formu başlatılamadı."})
+            return
+
+        self._send_json(
+            200,
+            {
+                "paymentPageUrl": res.get("paymentPageUrl", ""),
+                "checkoutFormContent": res.get("checkoutFormContent", ""),
+                "token": res.get("token", ""),
+            },
+        )
+
+    def _send_html_redirect(self, target_url: str):
+        body = (
+            f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target_url)}">'
+            f'</head><body><script>window.location.replace({json.dumps(target_url)});</script></body></html>'
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _handle_iyzico_callback(self):
+        from urllib.parse import parse_qs, urlparse, quote
+
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else ""
+        form = parse_qs(raw)
+        qs = parse_qs(urlparse(self.path).query)
+        token = (form.get("token", [""])[0] or qs.get("token", [""])[0] or "").strip()
+        uid_str = (qs.get("uid", [""])[0] or "").strip()
+
+        if not token or not _iyzico_configured():
+            self._send_html_redirect("/index.html?payment=failed&reason=missing_token")
+            return
+
+        try:
+            detail = _iyzico_post(
+                "/payment/iyzipos/checkoutform/auth/ecom/detail",
+                {"locale": "tr", "token": token},
+            )
+        except Exception:
+            self._send_html_redirect("/index.html?payment=failed&reason=verify_error")
+            return
+
+        if detail.get("status") != "success" or detail.get("paymentStatus") != "SUCCESS":
+            msg = quote((detail.get("errorMessage") or "Ödeme tamamlanamadı.")[:120])
+            self._send_html_redirect(f"/index.html?payment=failed&reason={msg}")
+            return
+
+        user_id = None
+        if uid_str.isdigit():
+            user_id = int(uid_str)
+        else:
+            basket_id = detail.get("basketId") or ""
+            m = re.match(r"promtale_annual_(\d+)_", basket_id)
+            if m:
+                user_id = int(m.group(1))
+
+        if not user_id:
+            self._send_html_redirect("/index.html?payment=failed&reason=user_not_found")
+            return
+
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%d")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                "UPDATE users SET plan = 'annual', plan_expires_at = ? WHERE id = ?",
+                (expires_at, user_id),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO subscriptions (user_id, product_id, purchase_token, provider, status, expires_at)
+                VALUES (?, 'promtale_annual_749', ?, 'iyzico', 'ACTIVE', ?)
+                """,
+                (user_id, token, expires_at),
+            )
+            conn.commit()
+        self._send_html_redirect("/index.html?payment=success")
+
     def _handle_username_check(self):
         from urllib.parse import parse_qs, urlparse
         qs = parse_qs(urlparse(self.path).query)
@@ -2636,6 +3150,165 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
         updated = self._get_current_user()
         self._send_json(200, {"user": updated})
+
+    def _handle_iyzico_checkout(self):
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "Ödeme yapmak için önce giriş yapın."})
+            return
+        if not _iyzico_configured():
+            self._send_json(
+                503,
+                {"error": "iyzico API anahtarları henüz sunucuda tanımlanmadı (IYZICO_API_KEY / IYZICO_SECRET_KEY)."},
+            )
+            return
+
+        settings = self._get_settings()
+        price_tl = str(settings.get("annual_price_tl", "749")).strip() or "749"
+        public_url = os.environ.get("PROMTALE_PUBLIC_URL", "").rstrip("/")
+        if not public_url:
+            host = self.headers.get("Host", "www.promtale.com")
+            proto = self.headers.get("X-Forwarded-Proto", "https" if "promtale.com" in host else "http")
+            public_url = f"{proto}://{host}"
+
+        full_name = (user.get("name") or "Promtale Üyesi").strip()
+        parts = full_name.split(None, 1)
+        first_name = parts[0] if parts else "Promtale"
+        last_name = parts[1] if len(parts) > 1 else "Üyesi"
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "127.0.0.1").split(",")[0].strip()
+        conv_id = f"pt_{user['id']}_{secrets.token_hex(6)}"
+
+        payload = {
+            "locale": "tr",
+            "conversationId": conv_id,
+            "price": price_tl,
+            "paidPrice": price_tl,
+            "currency": "TRY",
+            "basketId": f"promtale_annual_{user['id']}_{secrets.token_hex(4)}",
+            "paymentGroup": "SUBSCRIPTION",
+            "callbackUrl": f"{public_url}/api/payments/iyzico/callback?uid={user['id']}",
+            "enabledInstallments": [1, 2, 3, 6],
+            "buyer": {
+                "id": f"PT{user['id']}",
+                "name": first_name,
+                "surname": last_name,
+                "gsmNumber": (user.get("phone") or "+905000000000")[:20],
+                "email": user["email"],
+                "identityNumber": "11111111111",
+                "registrationAddress": f"{user.get('city') or 'İstanbul'}, {user.get('country') or 'Türkiye'}",
+                "ip": client_ip,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+            },
+            "shippingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "billingAddress": {
+                "contactName": full_name,
+                "city": user.get("city") or "İstanbul",
+                "country": user.get("country") or "Türkiye",
+                "address": "Dijital Abonelik (Anında Teslimat)",
+            },
+            "basketItems": [
+                {
+                    "id": "PROMTALE_ANNUAL_PRO",
+                    "name": "Promtale Yıllık Pro Paket (1 Yıl)",
+                    "category1": "Dijital Üyelik",
+                    "itemType": "VIRTUAL",
+                    "price": price_tl,
+                }
+            ],
+        }
+        try:
+            res = _iyzico_post("/payment/iyzipos/checkoutform/initialize/auth/ecom", payload)
+        except Exception as exc:
+            self._send_json(502, {"error": f"iyzico bağlantısı kurulamadı: {exc}"})
+            return
+
+        if res.get("status") != "success":
+            self._send_json(400, {"error": res.get("errorMessage") or "iyzico ödeme formu başlatılamadı."})
+            return
+
+        self._send_json(
+            200,
+            {
+                "paymentPageUrl": res.get("paymentPageUrl", ""),
+                "checkoutFormContent": res.get("checkoutFormContent", ""),
+                "token": res.get("token", ""),
+            },
+        )
+
+    def _send_html_redirect(self, target_url: str):
+        body = (
+            f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target_url)}">'
+            f'</head><body><script>window.location.replace({json.dumps(target_url)});</script></body></html>'
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _handle_iyzico_callback(self):
+        from urllib.parse import parse_qs, urlparse, quote
+
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else ""
+        form = parse_qs(raw)
+        qs = parse_qs(urlparse(self.path).query)
+        token = (form.get("token", [""])[0] or qs.get("token", [""])[0] or "").strip()
+        uid_str = (qs.get("uid", [""])[0] or "").strip()
+
+        if not token or not _iyzico_configured():
+            self._send_html_redirect("/index.html?payment=failed&reason=missing_token")
+            return
+
+        try:
+            detail = _iyzico_post(
+                "/payment/iyzipos/checkoutform/auth/ecom/detail",
+                {"locale": "tr", "token": token},
+            )
+        except Exception:
+            self._send_html_redirect("/index.html?payment=failed&reason=verify_error")
+            return
+
+        if detail.get("status") != "success" or detail.get("paymentStatus") != "SUCCESS":
+            msg = quote((detail.get("errorMessage") or "Ödeme tamamlanamadı.")[:120])
+            self._send_html_redirect(f"/index.html?payment=failed&reason={msg}")
+            return
+
+        user_id = None
+        if uid_str.isdigit():
+            user_id = int(uid_str)
+        else:
+            basket_id = detail.get("basketId") or ""
+            m = re.match(r"promtale_annual_(\d+)_", basket_id)
+            if m:
+                user_id = int(m.group(1))
+
+        if not user_id:
+            self._send_html_redirect("/index.html?payment=failed&reason=user_not_found")
+            return
+
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%d")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                "UPDATE users SET plan = 'annual', plan_expires_at = ? WHERE id = ?",
+                (expires_at, user_id),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO subscriptions (user_id, product_id, purchase_token, provider, status, expires_at)
+                VALUES (?, 'promtale_annual_749', ?, 'iyzico', 'ACTIVE', ?)
+                """,
+                (user_id, token, expires_at),
+            )
+            conn.commit()
+        self._send_html_redirect("/index.html?payment=success")
 
     def _handle_username_check(self):
         from urllib.parse import parse_qs, urlparse

@@ -1183,19 +1183,29 @@
       }
       try {
         el.activateAnnualBtn.disabled = true;
-        el.activateAnnualBtn.textContent = "Google Play doğrulanıyor...";
-        const updatedUser = await window.PlayBilling.purchaseAnnualPlan();
-        state.user = updatedUser;
-        updatePlanUI();
-        el.planModalNotice.textContent =
-          "Tebrikler! Google Play üzerinden Yıllık Pro paketiniz 1 yıl süreyle aktifleştirildi.";
-        el.planModalNotice.classList.remove("hidden");
+        if (window.PlayBilling?.isAndroidPlayAvailable?.()) {
+          el.activateAnnualBtn.textContent = "Google Play doğrulanıyor...";
+          const updatedUser = await window.PlayBilling.purchaseAnnualPlan();
+          state.user = updatedUser;
+          updatePlanUI();
+          el.planModalNotice.textContent =
+            "Tebrikler! Google Play üzerinden Yıllık Pro paketiniz 1 yıl süreyle aktifleştirildi.";
+          el.planModalNotice.classList.remove("hidden");
+          return;
+        }
+        el.activateAnnualBtn.textContent = "iyzico ödeme sayfasına yönlendiriliyor...";
+        const checkout = await apiPost("/api/payments/iyzico/checkout", {});
+        if (checkout.paymentPageUrl) {
+          window.location.href = checkout.paymentPageUrl;
+          return;
+        }
+        throw new Error("iyzico ödeme bağlantısı alınamadı.");
       } catch (err) {
         el.planModalNotice.textContent = err.message;
         el.planModalNotice.classList.remove("hidden");
       } finally {
         el.activateAnnualBtn.disabled = false;
-        el.activateAnnualBtn.textContent = "Google Play ile Yıllık Pakete Geç (749 ₺/yıl)";
+        el.activateAnnualBtn.textContent = "iyzico ile Öde — Yıllık Pro (749 ₺/yıl)";
       }
     });
 
@@ -2181,7 +2191,17 @@
     setCamFilter("color");
     setMode("lesson");
     syncPlansConfig();
-    checkExistingSession();
+    checkExistingSession().then(() => {
+      const params = new URLSearchParams(window.location.search);
+      const payStatus = params.get("payment");
+      if (payStatus === "success") {
+        openPlanModal("Tebrikler! iyzico ödemeniz onaylandı, Yıllık Pro paketiniz 1 yıl süreyle aktifleştirildi.");
+        window.history.replaceState({}, "", window.location.pathname);
+      } else if (payStatus === "failed") {
+        openPlanModal(params.get("reason") || "Ödeme tamamlanamadı. Lütfen tekrar deneyin.");
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    });
   }
 
   init();
